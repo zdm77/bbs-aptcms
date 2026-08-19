@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .app-layout { display: flex; min-height: 900px; }
+
+  /* Sidebar (той же структуры, что и в wireframe "Дашборд" — для согласованности) */
+  .sidebar {
+    width: 220px; background: #2b3446; color: #fff; flex-shrink: 0;
+    display: flex; flex-direction: column; padding: 20px 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px;
+    border-bottom: 1px solid #3d4a63; margin-bottom: 14px;
+  }
+  .logo-box-nav {
+    width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff;
+  }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label {
+    font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 20px 6px 20px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    font-size: 12px; color: #b6bdd0; cursor: default;
+  }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge {
+    margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #545f78;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+
+  /* Main content */
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .topbar { margin-bottom: 6px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin: 18px 0 20px 0; border-bottom: 1.5px solid #e2e4e9; }
+  .tab {
+    padding: 10px 18px; font-size: 12px; color: #888; border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; cursor: default;
+  }
+  .tab.active { color: #2b3446; font-weight: bold; border-bottom-color: #6a8fd8; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 22px 26px; margin-bottom: 16px;
+  }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 2px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 20px; }
+  .row { margin-bottom: 18px; }
+
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 5px; display: flex; gap: 4px; align-items: center; }
+  .req { color: #c25b5b; }
+  .opt-tag { color: #aaa; font-weight: normal; font-style: italic; }
+  .field-box {
+    width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa;
+    display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #444;
+  }
+  .field-box.select::after { content: "▾"; margin-left: auto; color: #999; }
+  .field-box.locked { background: #f2f6fc; border-style: dashed; border-color: #b9c8ea; color: #4a5a7a; }
+  .lock-icon { margin-left: auto; font-size: 9px; color: #9db3e0; }
+  .hint { font-size: 10px; color: #aaa; margin-top: 4px; }
+  .verify-msg { font-size: 10px; margin-top: 4px; color: #4a8f5c; }
+
+  .divider-label {
+    font-size: 11px; font-weight: bold; color: #555; margin: 26px 0 14px 0;
+    padding-bottom: 6px; border-bottom: 1px solid #eee;
+  }
+  .divider-label:first-child { margin-top: 0; }
+
+  /* Logo uploader */
+  .logo-upload-row { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+  .logo-preview {
+    width: 74px; height: 74px; border-radius: 8px; border: 1.5px dashed #c7ccd6; background: #f5f6f8;
+    display: flex; align-items: center; justify-content: center; font-size: 9px; color: #aaa; text-align: center;
+    flex-shrink: 0;
+  }
+  .logo-actions .btn-upload {
+    display: inline-block; padding: 8px 16px; background: #eee; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 11px; font-weight: bold; color: #555; margin-right: 8px;
+  }
+  .logo-actions .btn-remove { font-size: 10.5px; color: #c25b5b; }
+  .logo-actions .hint { margin-top: 8px; }
+
+  /* Toggle row for notification templates */
+  .template-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 0; border-bottom: 1px solid #f0f1f4;
+  }
+  .template-row:last-child { border-bottom: none; }
+  .template-name { font-size: 11.5px; color: #444; }
+  .template-channels { font-size: 10px; color: #999; margin-top: 2px; }
+  .template-actions { display: flex; align-items: center; gap: 10px; }
+  .toggle { width: 34px; height: 18px; border-radius: 10px; background: #6a8fd8; position: relative; }
+  .toggle .knob { width: 14px; height: 14px; border-radius: 50%; background: #fff; position: absolute; top: 2px; right: 2px; }
+  .toggle.off { background: #d5d8e0; }
+  .toggle.off .knob { left: 2px; right: auto; }
+  .link-edit { font-size: 10.5px; color: #6a8fd8; font-weight: bold; }
+
+  .lang-options { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .lang-chip {
+    font-size: 10.5px; padding: 6px 12px; border-radius: 14px; border: 1.5px solid #ddd;
+    background: #f7f8fa; color: #777;
+  }
+  .lang-chip.active { background: #eef1fb; border-color: #6a8fd8; color: #3d5a99; font-weight: bold; }
+  .lang-chip.add { border-style: dashed; color: #999; }
+
+  .btn-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px; }
+  .btn-primary {
+    padding: 11px 28px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 12px; font-weight: bold; color: #555; letter-spacing: 0.3px;
+  }
+  .btn-secondary {
+    padding: 11px 22px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 12px; color: #888;
+  }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Профиль предприятия</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.1, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Профиль предприятия (вкладка «Настройки профиля»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR (идентична wireframe "Дашборд") -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-box-nav">АО</div>
+        <span>АСУОП</span>
+      </div>
+
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item active"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+
+      <div class="sidebar-user">
+        <div class="avatar">ИИ</div>
+        <div>
+          <div class="name">Иванова И. И.</div>
+          <div class="role">Администратор предприятия</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <div class="topbar">
+        <div class="page-title">Профиль предприятия</div>
+        <div class="page-sub">Реквизиты, логотип, часовой пояс, язык и шаблоны уведомлений — ООО «Компания»</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab">Общие данные</div>
+        <div class="tab">Банковские реквизиты</div>
+        <div class="tab active">Настройки профиля</div>
+        <div class="tab">Пользователи и роли</div>
+      </div>
+
+      <!-- LOGO + LOCALE -->
+      <div class="panel">
+        <div class="panel-title">Логотип, часовой пояс и язык</div>
+        <div class="panel-sub">Логотип используется в шапке личного кабинета, PWA сотрудника и печатных документах</div>
+
+        <div class="divider-label">Логотип предприятия</div>
+        <div class="logo-upload-row">
+          <div class="logo-preview">ЛОГОТИП<br>160×160</div>
+          <div class="logo-actions">
+            <span class="btn-upload">Загрузить файл</span>
+            <span class="btn-remove">Удалить</span>
+            <div class="hint">PNG / JPG, до 2 МБ, рекомендуемый размер 512×512 px</div>
+          </div>
+        </div>
+
+        <div class="divider-label">Региональные настройки</div>
+        <div class="grid-2 row">
+          <div>
+            <span class="field-label">Часовой пояс <span class="req">*</span></span>
+            <div class="field-box select">(UTC+3) Москва</div>
+            <div class="hint">Используется для сроков дедлайнов, расписания рассылок и меток времени в реестрах</div>
+          </div>
+          <div>
+            <span class="field-label">Язык интерфейса <span class="req">*</span></span>
+            <div class="field-box select">Русский</div>
+            <div class="hint">Применяется ко всем пользователям предприятия (кадровикам, администраторам); PWA сотрудника переключается независимо от общего профиля</div>
+            <div class="lang-options">
+              <span class="lang-chip active">🇷🇺 Русский (по умолчанию)</span>
+              <span class="lang-chip">🇬🇧 English</span>
+              <span class="lang-chip add">+ Запросить другой язык</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATION TEMPLATES -->
+      <div class="panel">
+        <div class="panel-title">Шаблоны уведомлений</div>
+        <div class="panel-sub">Настройка каналов и содержания автоматических уведомлений (см. п. 4.2.9 «Модуль уведомлений»)</div>
+
+        <div class="template-row">
+          <div>
+            <div class="template-name">Назначен новый инструктаж / тест</div>
+            <div class="template-channels">Каналы: Email, SMS · Получатель: сотрудник</div>
+          </div>
+          <div class="template-actions">
+            <span class="link-edit">Редактировать</span>
+            <div class="toggle"><div class="knob"></div></div>
+          </div>
+        </div>
+        <div class="template-row">
+          <div>
+            <div class="template-name">Сотрудник не прошёл тест в срок</div>
+            <div class="template-channels">Каналы: Email · Получатель: кадровик</div>
+          </div>
+          <div class="template-actions">
+            <span class="link-edit">Редактировать</span>
+            <div class="toggle"><div class="knob"></div></div>
+          </div>
+        </div>
+        <div class="template-row">
+          <div>
+            <div class="template-name">Эскалация руководителю подразделения</div>
+            <div class="template-channels">Каналы: Email · Получатель: руководитель подразделения</div>
+          </div>
+          <div class="template-actions">
+            <span class="link-edit">Редактировать</span>
+            <div class="toggle"><div class="knob"></div></div>
+          </div>
+        </div>
+        <div class="template-row">
+          <div>
+            <div class="template-name">Напоминание о приближении дедлайна</div>
+            <div class="template-channels">Каналы: SMS · Получатель: сотрудник</div>
+          </div>
+          <div class="template-actions">
+            <span class="link-edit">Редактировать</span>
+            <div class="toggle off"><div class="knob"></div></div>
+          </div>
+        </div>
+        <div class="template-row">
+          <div>
+            <div class="template-name">Истекает срок действия тарифа</div>
+            <div class="template-channels">Каналы: Email · Получатель: администратор предприятия</div>
+          </div>
+          <div class="template-actions">
+            <span class="link-edit">Редактировать</span>
+            <div class="toggle"><div class="knob"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <div class="btn-secondary">Отменить</div>
+        <div class="btn-primary">СОХРАНИТЬ ИЗМЕНЕНИЯ</div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Вкладки «Общие данные» и «Банковские реквизиты» повторяют состав полей из мастера регистрации предприятия (см. wireframe «Регистрация предприятия», шаги 1–2) — открываются на редактирование с сохранением истории изменений (см. п. 4.2.1 ТЗ).<br>
+        • Часовой пояс влияет на отображение и расчёт сроков дедлайнов, расписание рассылок, метки времени в реестрах и логах (см. п. 4.2.1, 4.2.9, 4.2.13).<br>
+        • Язык интерфейса: мультиязычный (русский по умолчанию, английский). Переводятся элементы интерфейса (меню, кнопки, подписи, уведомления); контент, созданный пользователем или сгенерированный ИИ (инструкции, тесты), не переводится и остаётся на языке создания (см. п. 4.3 ТЗ).<br>
+        • Шаблоны уведомлений: переключатель — вкл/выкл конкретного триггера; «Редактировать» открывает содержание сообщения и выбор каналов (Email/SMS) для данного триггера.<br>
+        • Логотип отображается в шапке личного кабинета, в PWA сотрудника и на печатных документах (реестр документов, счета — см. п. 4.2.1, 4.2.11).
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.1 «Личный кабинет предприятия» → Настройки профиля):</b><br>
+  1) Настройки профиля включают: загрузку логотипа; настройку часового пояса и языка; настройку шаблонов уведомлений.<br>
+  2) Язык интерфейса — мультиязычный: русский (по умолчанию) и английский, переключается в профиле предприятия и применяется ко всем пользователям предприятия. Переводу подлежат элементы интерфейса; пользовательский и ИИ-генерируемый контент не переводится (см. п. 4.3).<br>
+  3) Шаблоны уведомлений связаны с триггерами модуля уведомлений (см. п. 4.2.9): назначение материала, просрочка, эскалация руководителю, истечение тарифа и т.д.<br>
+  4) Общие данные организации и банковские реквизиты редактируются на отдельных вкладках того же экрана (см. wireframe «Регистрация предприятия», шаги 1–2), с сохранением истории изменений.<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

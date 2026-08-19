@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe Д.5: Тесты (ИИ) — реестр</title><style>
+* { box-sizing: border-box; }
+body { margin:0; padding:26px 22px 40px; background:#e9ebee; color:#1c2530;
+       font-family: -apple-system, "Segoe UI", Arial, Helvetica, sans-serif; font-size:13px; }
+.page { max-width:1120px; margin:0 auto; }
+h1.wf { font-size:20px; margin:0 0 4px; letter-spacing:-.2px; }
+.meta { font-size:11.5px; color:#5c6773; margin-bottom:14px; }
+.screen-badge { display:inline-block; background:#dfe3e8; border:1px solid #c8cfd6; border-radius:3px;
+                padding:5px 11px; font-size:11.5px; font-weight:700; color:#2b3644; margin-bottom:12px; }
+.browser { background:#fff; border:1px solid #c8cfd6; border-radius:6px; overflow:hidden;
+           box-shadow:0 1px 3px rgba(20,30,45,.08); }
+.chrome { background:#e4e7ea; border-bottom:1px solid #d2d7dd; padding:7px 10px; display:flex; align-items:center; gap:8px; }
+.dots span { width:8px; height:8px; border-radius:50%; background:#b9c0c8; display:inline-block; margin-right:4px; }
+.urlbar { flex:1; background:#f4f6f8; border:1px solid #d7dce2; border-radius:3px; height:16px; }
+.app { display:flex; min-height:640px; }
+
+/* sidebar */
+.sb { width:186px; background:#2f3e50; color:#c3ccd6; flex:none; display:flex; flex-direction:column; }
+.sb-logo { display:flex; align-items:center; gap:8px; padding:16px 14px; color:#fff; font-weight:700; font-size:14px; }
+.sb-logo i { width:22px; height:22px; border-radius:4px; background:#3f7fe0; color:#fff; font-size:10px;
+             display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:700; }
+.sb-cap { font-size:9.5px; letter-spacing:.9px; color:#7b8a9a; padding:14px 14px 5px; text-transform:uppercase; }
+.sb a { display:flex; align-items:center; gap:8px; padding:8px 14px; color:#c3ccd6; text-decoration:none; font-size:12px; }
+.sb a.act { background:#3a4c61; color:#fff; font-weight:600; box-shadow:inset 3px 0 0 #4a8cf0; }
+.sb .pill { margin-left:auto; background:#e05a5a; color:#fff; border-radius:9px; font-size:9.5px; padding:1px 6px; font-weight:700; }
+.sb-user { margin-top:auto; border-top:1px solid #3d4d60; padding:12px 14px; display:flex; align-items:center; gap:8px; }
+.sb-user i { width:24px; height:24px; border-radius:50%; background:#54657a; color:#fff; font-style:normal; font-size:9.5px;
+             display:flex; align-items:center; justify-content:center; }
+.sb-user b { color:#fff; font-size:11.5px; font-weight:600; display:block; }
+.sb-user s { color:#8896a6; font-size:10px; text-decoration:none; }
+
+/* content */
+.main { flex:1; background:#f5f6f8; padding:18px 20px 22px; min-width:0; }
+.ph { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+.ph h2 { margin:0 0 3px; font-size:17px; }
+.ph p { margin:0; color:#6b7684; font-size:11.5px; }
+.ph .sp { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.btn { border:1px solid #ccd3da; background:#fff; color:#31404f; border-radius:4px; padding:7px 11px;
+       font-size:11.5px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.btn.pri { background:#3f7fe0; border-color:#3f7fe0; color:#fff; font-weight:600; }
+.btn.dng { color:#c0392b; }
+.card { background:#fff; border:1px solid #dde2e8; border-radius:5px; padding:14px 16px; margin-bottom:12px; }
+.card > h3 { margin:0 0 10px; font-size:13px; }
+.kpis { display:flex; gap:10px; margin-bottom:12px; }
+.kpi { flex:1; background:#fff; border:1px solid #dde2e8; border-radius:5px; padding:11px 13px; }
+.kpi u { display:block; text-decoration:none; font-size:9.5px; letter-spacing:.6px; color:#7b8794; text-transform:uppercase; }
+.kpi b { font-size:20px; font-weight:700; display:block; margin-top:3px; }
+.kpi small { color:#7b8794; font-size:10.5px; }
+.tabs { display:flex; gap:2px; border-bottom:1px solid #dde2e8; margin-bottom:12px; }
+.tabs span { padding:8px 13px; font-size:12px; color:#5c6773; border:1px solid transparent; border-bottom:none; }
+.tabs span.act { background:#fff; border-color:#dde2e8; border-radius:4px 4px 0 0; margin-bottom:-1px;
+                 color:#1c2530; font-weight:600; }
+.filters { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+.sel, .inp { white-space:nowrap; display:inline-block; border:1px solid #ccd3da; background:#fff; border-radius:4px; padding:6px 10px; font-size:11.5px; color:#3a4756; }
+.inp.w { flex:1; min-width:180px; color:#9aa5b1; }
+table { width:100%; border-collapse:collapse; font-size:11.5px; }
+th { text-align:left; font-size:9.5px; letter-spacing:.5px; text-transform:uppercase; color:#7b8794;
+     padding:8px 8px; border-bottom:1px solid #e4e8ed; font-weight:700; }
+td { padding:10px 8px; border-bottom:1px solid #eef1f4; vertical-align:middle; }
+td.n { color:#6b7684; }
+.tag { display:inline-block; border-radius:10px; padding:2px 8px; font-size:10px; font-weight:600; }
+.g { background:#e6f5ec; color:#1e7a45; } .r { background:#fdeaea; color:#b53a3a; }
+.y { background:#fdf3e0; color:#9a6b12; } .b { background:#e9f0fd; color:#2f62b8; }
+.gr { background:#eef1f4; color:#5c6773; }
+a.lnk { color:#2f62b8; text-decoration:none; margin-right:8px; }
+a.lnk.d { color:#c0392b; }
+.hint { color:#7b8794; font-size:10.5px; }
+.row { display:flex; gap:12px; align-items:flex-start; }
+.col { flex:1; min-width:0; }
+.field { margin-bottom:11px; }
+.field label { display:block; font-size:11px; color:#4b5768; margin-bottom:4px; font-weight:600; }
+.field label i { color:#c0392b; font-style:normal; }
+.ctrl { border:1px solid #ccd3da; background:#fff; border-radius:4px; padding:8px 10px; font-size:11.5px; color:#9aa5b1; }
+.ctrl.f { color:#31404f; }
+.ctrl.ta { min-height:62px; }
+.steps { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+.steps div { flex:1; border:1px solid #dde2e8; background:#fff; border-radius:4px; padding:8px 10px; font-size:11px; color:#7b8794; }
+.steps div.act { border-color:#3f7fe0; color:#1c2530; font-weight:600; box-shadow:inset 0 -2px 0 #3f7fe0; }
+.steps div.done { color:#1e7a45; }
+.opt { border:1px solid #ccd3da; border-radius:4px; padding:10px 12px; font-size:11.5px; margin-bottom:8px; background:#fff; }
+.opt.sel { border-color:#3f7fe0; background:#f5f9ff; }
+.opt b { display:block; font-size:12px; margin-bottom:2px; }
+.opt span { color:#6b7684; font-size:10.5px; }
+.chk { display:flex; align-items:flex-start; gap:7px; padding:6px 0; font-size:11.5px; }
+.box { display:inline-block; vertical-align:middle; width:13px; height:13px; border:1px solid #b6bfc9; border-radius:2px; flex:none; margin-top:1px; background:#fff; }
+.box.on { background:#3f7fe0; border-color:#3f7fe0; }
+.rad { display:inline-block; vertical-align:middle; width:13px; height:13px; border:1px solid #b6bfc9; border-radius:50%; flex:none; margin-top:1px; background:#fff; }
+.rad.on { border:4px solid #3f7fe0; }
+.aside { width:296px; flex:none; }
+.drop { border:2px dashed #c2ccd6; border-radius:6px; background:#fbfcfd; padding:22px; text-align:center; color:#6b7684; font-size:12px; }
+.drop b { display:block; font-size:13px; color:#31404f; margin-bottom:4px; }
+.note-in { background:#f5f9ff; border:1px solid #cfe0f8; border-radius:4px; padding:9px 11px; font-size:11px; color:#2f4b74; }
+.warn-in { background:#fdf6e8; border:1px solid #f0dcae; border-radius:4px; padding:9px 11px; font-size:11px; color:#7a5a12; }
+.bar { height:6px; background:#e6eaef; border-radius:3px; overflow:hidden; }
+.bar i { display:block; height:100%; background:#3f7fe0; }
+.qcard { border:1px solid #dde2e8; border-radius:5px; padding:11px 13px; margin-bottom:9px; background:#fff; }
+.qcard .qh { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.qcard .qh b { font-size:12px; }
+.qcard .qh .sp { margin-left:auto; }
+.pg { display:flex; justify-content:space-between; align-items:center; padding-top:10px; color:#6b7684; font-size:11px; }
+.pg b { border:1px solid #ccd3da; border-radius:3px; padding:3px 8px; margin-left:4px; font-weight:400; background:#fff; }
+.pg b.on { background:#3f7fe0; border-color:#3f7fe0; color:#fff; }
+
+/* notes + context */
+.notes { border-top:1px dashed #c8cfd6; margin-top:16px; padding-top:11px; font-size:11px; color:#4b5768; }
+.notes b { display:block; margin-bottom:5px; color:#2b3644; }
+.notes li { margin-bottom:3px; }
+.notes ul { margin:0; padding-left:16px; }
+.ctx { background:#fff; border:1px solid #c8cfd6; border-radius:5px; padding:14px 16px; margin-top:14px; font-size:11.5px; color:#31404f; }
+.ctx b { display:block; margin-bottom:6px; }
+.ctx ol { margin:0; padding-left:18px; } .ctx li { margin-bottom:3px; }
+.new { background:#eaf6ec; border:1px solid #bfe0c6; color:#1e7a45; border-radius:3px;
+       padding:1px 6px; font-size:10px; font-weight:700; }
+</style></head>
+<body><div class="page">
+<h1 class="wf">Wireframe: Тесты (ИИ) — реестр</h1>
+<div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.5 ТЗ</div>
+<div class="screen-badge">Экран 5 из 9 · Блок «Инструкции (ИИ) и Тесты (ИИ)» — Тесты (ИИ) — реестр</div>
+<div class="browser"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span>
+<div class="urlbar"></div></div>
+<div class="app"><div class="sb"><div class="sb-logo"><i>АО</i>АСУОП</div><a href="#">Дашборд</a><div class="sb-cap">ПЕРСОНАЛ</div><a href="#">Оргструктура</a><a href="#">Сотрудники</a><a href="#">Заметки<span class="pill">3</span></a><div class="sb-cap">ОБУЧЕНИЕ</div><a href="#">Инструкции (ИИ)</a><a href="#" class="act">Тесты (ИИ)</a><a href="#">Реестры и аналитика</a><div class="sb-cap">КОММУНИКАЦИЯ</div><a href="#">Рассылки</a><a href="#">Уведомления<span class="pill">5</span></a><div class="sb-cap">ПРЕДПРИЯТИЕ</div><a href="#">Тариф и биллинг</a><a href="#">Документы</a><a href="#">Профиль предприятия</a><a href="#">Журнал операций</a><div class="sb-user"><i>ИИ</i><div><b>Иванова И. И.</b><s>Кадровик</s></div></div></div><div class="main">
+<div class="ph"><div><h2>Тесты (ИИ)</h2>
+<p>Реестр тестов и шаблонов — ООО «Компания»</p></div>
+<div class="sp"><a class="btn" href="#">↑ Загрузить документ</a>
+<a class="btn pri" href="#">+ Создать тест (ИИ)</a></div></div>
+
+<div class="kpis">
+<div class="kpi"><u>Всего тестов</u><b>28</b></div>
+<div class="kpi"><u>Активных назначений</u><b>6</b></div>
+<div class="kpi"><u>Требуют проверки кадровиком</u><b style="color:#b53a3a">7</b>
+<small>открытые ответы</small></div>
+<div class="kpi"><u>Средний балл по предприятию</u><b>82%</b></div>
+</div>
+
+<div class="tabs"><span class="act">Тесты</span><span>Шаблоны тестов</span>
+<span>Требуют проверки <span class="tag r">7</span></span></div>
+
+<div class="card">
+<div class="filters"><span class="sel">Источник ▾</span><span class="sel">Статус ▾</span>
+<span class="sel">Подразделение ▾</span><span class="inp w">Поиск по названию теста…</span>
+<a class="btn" href="#">↓ Экспорт списка</a></div>
+<table><tr><th>Тест</th><th>Источник</th><th>Вопросов</th><th>Порог</th><th>Попытки</th>
+<th>Статус</th><th>Действия</th></tr><tr><td><b>Вводный инструктаж — проверка знаний</b></td><td class='n'>Инструкция: Вводный инструктаж</td><td class='n'>10</td><td class='n'>70%</td><td class='n'>1</td><td><span class='tag g'>Активен</span></td><td><a class='lnk' href='#'>Открыть</a><a class='lnk' href='#'>Разослать</a><a class='lnk' href='#'>Результаты</a></td></tr><tr><td><b>ТБ на участке литья</b></td><td class='n'>Инструкция: ТБ участок литья</td><td class='n'>15</td><td class='n'>80%</td><td class='n'>2</td><td><span class='tag g'>Активен</span></td><td><a class='lnk' href='#'>Открыть</a><a class='lnk' href='#'>Разослать</a><a class='lnk' href='#'>Результаты</a></td></tr><tr><td><b>Станок ЧПУ CLX 450 — допуск к работе</b></td><td class='n'>Инструкция: Станок ЧПУ CLX 450</td><td class='n'>12</td><td class='n'>85%</td><td class='n'>1</td><td><span class='tag y'>Черновик</span></td><td><a class='lnk' href='#'>Открыть</a><a class='lnk' href='#'>Разослать</a><a class='lnk' href='#'>Результаты</a></td></tr><tr><td><b>Погрузчик Komatsu FG25 — эксплуатация</b></td><td class='n'>Документ: Инструкция погрузчика.pdf</td><td class='n'>8</td><td class='n'>75%</td><td class='n'>без огр.</td><td><span class='tag b'>На проверке</span></td><td><a class='lnk' href='#'>Открыть</a><a class='lnk' href='#'>Разослать</a><a class='lnk' href='#'>Результаты</a></td></tr><tr><td><b>Пожарная безопасность — ежегодная аттестация</b></td><td class='n'>Инструкция: ПБ цех №2</td><td class='n'>20</td><td class='n'>80%</td><td class='n'>2</td><td><span class='tag gr'>В архиве</span></td><td><a class='lnk' href='#'>Открыть</a><a class='lnk' href='#'>Разослать</a><a class='lnk' href='#'>Результаты</a></td></tr></table>
+<div class="pg"><span>Показано 1–5 из 28</span><span><b class="on">1</b><b>2</b><b>3</b><b>→</b></span></div>
+</div>
+</div></div></div>
+<div class="notes"><b>Примечания:</b><ul><li>Столбец «Источник» показывает, на чём построен тест: опубликованная инструкция из реестра (wireframe Д.1) или загруженный документ базы знаний (wireframe Д.2).</li><li>Столбцы «Порог» и «Попытки» соответствуют настройкам п. 4.2.5; значение «без огр.» — снятое ограничение числа попыток.</li><li>Вкладка «Требуют проверки» собирает открытые ответы с низкой уверенностью ИИ-оценки (п. 4.2.5) и поступившие апелляции сотрудников; счётчик дублируется в KPI.</li><li>Действие «Результаты» ведёт в аналитический модуль — реестр ответов по сотрудникам (п. 4.2.8), в настоящем приложении не детализируется.</li><li>Статус «В архиве» скрывает тест из выбора при рассылке, сохраняя историю прохождений.</li><li>Кнопка «Сохранить как шаблон» из редактора теста (wireframe Д.7) наполняет вкладку «Шаблоны тестов».</li></ul></div>
+<div class="ctx"><b>Контекст из ТЗ (п. 4.2.5 «Подсистема “Конструктор тестов (ИИ)”»):</b><ol><li>Генерация теста на основе выбранной инструкции; типы вопросов: одиночный выбор, множественный выбор, открытый ответ; настройка количества вопросов и порога прохождения; ручное редактирование; сохранение теста как шаблона.</li><li>Управление повторными попытками: по умолчанию одна попытка; настройка «Количество попыток» на уровне теста (значение или «без ограничений»); индивидуальная дополнительная попытка из карточки результатов.</li><li>Контроль качества ИИ-оценки: ответы с низкой уверенностью модели помечаются как «Требует проверки кадровиком»; кадровик может изменить оценку с фиксацией причины; сотрудник может подать апелляцию через PWA.</li></ol></div>
+</div></body></html>

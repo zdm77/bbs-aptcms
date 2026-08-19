@@ -1,0 +1,47 @@
+# === Общий .gitignore для проекта ===
+
+# Системные файлы
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Редакторы и IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Логи
+*.log
+logs/
+
+# Временные файлы
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# Переменные окружения (секреты)
+.env
+.env.*
+!.env.example
+
+# Служебные каталоги
+node_modules/
+dist/
+build/
+coverage/
+/plans
+/.kilo/plans
+/pathes
+*_debug*.exe*
+*~$_*
+update.py
+/storage
+doc/список дел
+.token-savior-cache.json
+.kilo/kilo.json
+.kilo/kilo.jsonc
+/frontend/*.tsbuildinfo
+/frontend/yarn.lock

@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px; background:#f2f2f2; font-family:'Helvetica Neue', Arial, sans-serif; color:#333; width:1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size:13px; font-weight:bold; color:#444; margin-bottom:8px; padding:4px 10px; background:#e0e0e0; border-radius:3px; display:inline-block; }
+  .screen { width:1280px; background:#fff; border:2px solid #999; position:relative; overflow:hidden; }
+  .browser-bar { height:34px; background:#d9d9d9; border-bottom:1px solid #b0b0b0; display:flex; align-items:center; padding:0 12px; gap:6px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#b3b3b3; }
+  .url-bar { margin-left:12px; flex:1; height:18px; background:#eee; border:1px solid #c4c4c4; border-radius:9px; }
+  .app-layout { display:flex; min-height:900px; }
+  .sidebar { width:220px; background:#2b3446; color:#fff; flex-shrink:0; display:flex; flex-direction:column; padding:20px 0; }
+  .sidebar-logo { display:flex; align-items:center; gap:10px; padding:0 20px 20px 20px; border-bottom:1px solid #3d4a63; margin-bottom:14px; }
+  .logo-box-nav { width:30px; height:30px; border-radius:6px; background:#6a8fd8; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:bold; color:#fff; }
+  .sidebar-logo span { font-size:13px; font-weight:bold; color:#fff; }
+  .nav-section-label { font-size:9.5px; color:#6c7793; text-transform:uppercase; letter-spacing:0.5px; padding:10px 20px 6px 20px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:10px 20px; font-size:12px; color:#b6bdd0; }
+  .nav-item .ic { width:16px; text-align:center; font-size:12px; }
+  .nav-item.active { background:#384258; color:#fff; border-left:3px solid #6a8fd8; font-weight:bold; }
+  .nav-badge { margin-left:auto; background:#d9736c; color:#fff; font-size:9px; font-weight:bold; padding:1px 6px; border-radius:8px; }
+  .sidebar-user { margin-top:auto; padding:14px 20px; border-top:1px solid #3d4a63; display:flex; align-items:center; gap:10px; }
+  .avatar { width:30px; height:30px; border-radius:50%; background:#545f78; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; flex-shrink:0; }
+  .sidebar-user .name { font-size:11.5px; color:#fff; font-weight:bold; }
+  .sidebar-user .role { font-size:10px; color:#8791a8; }
+  .main { flex:1; padding:24px 28px 32px 28px; background:#f7f8fa; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:20px; }
+  .page-title { font-size:20px; font-weight:bold; color:#222; }
+  .page-sub { font-size:11.5px; color:#888; margin-top:3px; }
+  .topbar-actions { display:flex; gap:8px; }
+  .btn-primary { padding:9px 16px; background:#d9d9d9; border:1.5px solid #999; border-radius:4px; font-size:11px; font-weight:bold; color:#555; }
+  .btn-accent { padding:9px 16px; background:#6a8fd8; border:1.5px solid #6a8fd8; border-radius:4px; font-size:11px; font-weight:bold; color:#fff; }
+  .btn-secondary { padding:9px 14px; background:#fff; border:1.5px solid #ccc; border-radius:4px; font-size:11px; color:#777; }
+
+  .summary-row { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .summary-card { background:#fff; border:1px solid #e2e4e9; border-radius:6px; padding:14px 16px; }
+  .summary-label { font-size:10px; color:#999; margin-bottom:6px; text-transform:uppercase; }
+  .summary-value { font-size:18px; font-weight:bold; color:#2b3446; }
+  .summary-value.warn { color:#b3792f; }
+
+  .panel { background:#fff; border:1px solid #e2e4e9; border-radius:6px; padding:18px 20px; }
+  .toolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; }
+  .filter-box { height:32px; padding:0 12px; border:1.5px solid #ccc; border-radius:4px; background:#fff; font-size:11px; color:#777; display:flex; align-items:center; gap:6px; }
+  .search-box { height:32px; padding:0 12px; border:1.5px solid #ccc; border-radius:4px; background:#fff; font-size:11px; color:#aaa; width:200px; display:flex; align-items:center; gap:6px; }
+
+  table.reg { width:100%; border-collapse:collapse; }
+  table.reg th { text-align:left; font-size:9.5px; color:#999; text-transform:uppercase; letter-spacing:0.3px; padding:8px 10px; border-bottom:1.5px solid #eee; white-space:nowrap; }
+  table.reg td { font-size:10.5px; color:#555; padding:11px 10px; border-bottom:1px solid #f2f3f5; vertical-align:middle; }
+  .chk { width:14px; height:14px; border:1.5px solid #bbb; border-radius:3px; }
+
+  .emp-cell { display:flex; align-items:center; gap:10px; }
+  .emp-avatar { width:30px; height:30px; border-radius:50%; background:#6a8fd8; color:#fff; display:flex; align-items:center; justify-content:center; font-size:10.5px; font-weight:bold; flex-shrink:0; }
+  .emp-name { font-weight:bold; color:#333; font-size:11px; }
+  .emp-role { font-size:10px; color:#999; }
+
+  .status-pill { font-size:9px; font-weight:bold; padding:4px 9px; border-radius:10px; display:inline-flex; align-items:center; gap:4px; }
+  .status-pill.active { background:#eaf3ec; color:#4a8f5c; }
+  .status-pill.archived { background:#f2f3f5; color:#888; }
+  .status-pill.dismissed { background:#fbeceb; color:#c25b5b; }
+  .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  .row-actions { display:flex; gap:10px; }
+  .action-link { font-size:10.5px; color:#6a8fd8; font-weight:bold; }
+  .action-link.danger { color:#c25b5b; }
+
+  .pagination { display:flex; align-items:center; justify-content:space-between; margin-top:14px; font-size:10.5px; color:#888; }
+  .page-btns { display:flex; gap:6px; }
+  .page-btn { width:24px; height:24px; border:1px solid #ddd; border-radius:4px; display:flex; align-items:center; justify-content:center; }
+  .page-btn.active { background:#6a8fd8; color:#fff; border-color:#6a8fd8; }
+
+  .req-note { margin-top:20px; padding-top:14px; border-top:1px dashed #ddd; font-size:10.5px; color:#999; line-height:1.7; }
+  .legend { margin-top:24px; background:#fff; border:1px solid #ddd; border-radius:4px; padding:16px 20px; width:1246px; font-size:11.5px; color:#666; line-height:1.8; }
+  .legend b { color:#333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Список сотрудников</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.3 ТЗ</div>
+</div>
+<div class="frame-title">Экран 6 из 10 · Блок «Оргструктура и персонал» — Список сотрудников</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="app-layout">
+
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="logo-box-nav">АО</div><span>АСУОП</span></div>
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item active"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+      <div class="sidebar-user"><div class="avatar">ИИ</div><div><div class="name">Иванова И. И.</div><div class="role">Кадровик</div></div></div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Сотрудники</div>
+          <div class="page-sub">Реестр карточек сотрудников — ООО «Компания»</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="btn-secondary">⭳ Импорт из CSV/Excel</div>
+          <div class="btn-accent">+ Добавить сотрудника</div>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-card"><div class="summary-label">Всего сотрудников</div><div class="summary-value">128</div></div>
+        <div class="summary-card"><div class="summary-label">Активных</div><div class="summary-value">121</div></div>
+        <div class="summary-card"><div class="summary-label">В архиве</div><div class="summary-value warn">5</div></div>
+        <div class="summary-card"><div class="summary-label">Уволено (за 90 дн.)</div><div class="summary-value warn">2</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <div class="filter-box">🏢 Подразделение ▾</div>
+            <div class="filter-box">💼 Должность ▾</div>
+            <div class="filter-box">● Статус ▾</div>
+            <div class="search-box">🔍 ФИО, телефон, email…</div>
+          </div>
+          <div class="btn-secondary">⭳ Экспорт списка</div>
+        </div>
+
+        <table class="reg">
+          <tr>
+            <th><div class="chk"></div></th>
+            <th>Сотрудник</th>
+            <th>Табельный №</th>
+            <th>Должность</th>
+            <th>Подразделение</th>
+            <th>Дата приёма</th>
+            <th>Телефон</th>
+            <th>Статус</th>
+            <th>Действия</th>
+          </tr>
+          <tr>
+            <td><div class="chk"></div></td>
+            <td><div class="emp-cell"><div class="emp-avatar">СК</div><div><div class="emp-name">Смирнов К. Л.</div><div class="emp-role">smirnov@company.ru</div></div></div></td>
+            <td><span style="font-family:monospace;">001312</span></td>
+            <td>Формовщик</td>
+            <td>Цех №1, литьё</td>
+            <td>14.02.2023</td>
+            <td>+7 900 123-45-01</td>
+            <td><span class="status-pill active"><span class="status-dot"></span>Активен</span></td>
+            <td><div class="row-actions"><span class="action-link">Открыть</span><span class="action-link danger">Архив</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="chk"></div></td>
+            <td><div class="emp-cell"><div class="emp-avatar">ОР</div><div><div class="emp-name">Орлова Р. Н.</div><div class="emp-role">orlova@company.ru</div></div></div></td>
+            <td><span style="font-family:monospace;">001287</span></td>
+            <td>Мастер участка</td>
+            <td>Цех №1, литьё</td>
+            <td>03.11.2021</td>
+            <td>+7 900 123-45-02</td>
+            <td><span class="status-pill active"><span class="status-dot"></span>Активен</span></td>
+            <td><div class="row-actions"><span class="action-link">Открыть</span><span class="action-link danger">Архив</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="chk"></div></td>
+            <td><div class="emp-cell"><div class="emp-avatar">ДВ</div><div><div class="emp-name">Волков Д. С.</div><div class="emp-role">volkov@company.ru</div></div></div></td>
+            <td><span style="font-family:monospace;">001473</span></td>
+            <td>Оператор станка</td>
+            <td>Цех №1, литьё</td>
+            <td>27.06.2024</td>
+            <td>+7 900 123-45-03</td>
+            <td><span class="status-pill active"><span class="status-dot"></span>Активен</span></td>
+            <td><div class="row-actions"><span class="action-link">Открыть</span><span class="action-link danger">Архив</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="chk"></div></td>
+            <td><div class="emp-cell"><div class="emp-avatar" style="background:#c7ccd6;">НТ</div><div><div class="emp-name" style="color:#999;">Титова Н. В.</div><div class="emp-role">—</div></div></div></td>
+            <td><span style="font-family:monospace;">001344</span></td>
+            <td>Кладовщик</td>
+            <td>Склад и логистика</td>
+            <td>05.09.2020</td>
+            <td>—</td>
+            <td><span class="status-pill archived"><span class="status-dot"></span>В архиве</span></td>
+            <td><div class="row-actions"><span class="action-link">Открыть</span><span class="action-link">Восстановить</span></div></td>
+          </tr>
+          <tr>
+            <td><div class="chk"></div></td>
+            <td><div class="emp-cell"><div class="emp-avatar" style="background:#c7ccd6;">ГМ</div><div><div class="emp-name" style="color:#999;">Морозов Г. А.</div><div class="emp-role">—</div></div></div></td>
+            <td><span style="font-family:monospace;">001208</span></td>
+            <td>Слесарь</td>
+            <td>Цех №2, сборка</td>
+            <td>19.01.2019</td>
+            <td>—</td>
+            <td><span class="status-pill dismissed"><span class="status-dot"></span>Уволен</span></td>
+            <td><div class="row-actions"><span class="action-link">Открыть</span></div></td>
+          </tr>
+        </table>
+
+        <div class="pagination">
+          <span>Показано 1–5 из 128</span>
+          <div class="page-btns">
+            <div class="page-btn active">1</div>
+            <div class="page-btn">2</div>
+            <div class="page-btn">3</div>
+            <div class="page-btn">→</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Столбцы соответствуют обязательным полям карточки сотрудника (см. п. 4.2.3): ФИО, табельный номер, должность, подразделение, дата приёма, телефон; email и фото — во всплывающей подсказке/карточке (не обязательны).<br>
+        • Табельный номер уникален в пределах предприятия, используется для входа с общего терминала подразделения (п. 4.2.7) и как ключ обновления при повторном импорте (п. 4.2.3); доступен для поиска в строке поиска.<br>
+        • Статусы: «Активен» / «В архиве» / «Уволен» — реализация функции «Архивация / увольнение с сохранением истории» (п. 4.2.3); для архивных и уволенных сотрудников часть действий скрыта (см. wireframe 9 «Подтверждение архивации/увольнения»).<br>
+        • «+ Добавить сотрудника» — переход к форме создания (см. wireframe 7 «Создание сотрудника»); после сохранения — переход в полную карточку нового сотрудника.<br>
+        • Клик по строке / «Открыть» — переход в карточку сотрудника (см. wireframe 8 «Карточка сотрудника»).<br>
+        • «Архив» в столбце «Действия» — открывает диалог подтверждения (см. wireframe 9 «Подтверждение архивации/увольнения»), тот же диалог, что открывается из самой карточки сотрудника.<br>
+        • «Импорт из CSV/Excel» — переход к мастеру импорта (см. wireframe 10 «Импорт сотрудников из CSV/Excel»).<br>
+        • Массовые действия по выбранным чекбоксом строкам (архивация, экспорт, назначение теста) — на макете не детализированы, добавлены чекбоксы как задел под них.
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3 «Подсистема «Управление персоналом»»):</b><br>
+  1) Карточка сотрудника: ФИО (текст, да), фотография (изображение, нет), должность (текст/справочник, да), подразделение (привязка к структуре, да), дата приёма (дата, да), контактный телефон (текст, да), email (текст, нет), должностная инструкция (файл PDF, нет), трудовой договор — скан (файл, нет).<br>
+  2) Функции: массовый импорт сотрудников (CSV/Excel); привязка к подразделению; архивация/увольнение с сохранением истории.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

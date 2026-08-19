@@ -1,0 +1,3 @@
+create database "bbs-aptcms" with owner postgres;
+	
+create user bbs_root superuser createdb createrole;

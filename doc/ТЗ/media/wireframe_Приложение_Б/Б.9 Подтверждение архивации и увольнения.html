@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px; background:#f2f2f2; font-family:'Helvetica Neue', Arial, sans-serif; color:#333; width:1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size:13px; font-weight:bold; color:#444; margin-bottom:8px; padding:4px 10px; background:#e0e0e0; border-radius:3px; display:inline-block; }
+  .screen { width:1280px; background:#fff; border:2px solid #999; position:relative; overflow:hidden; }
+  .browser-bar { height:34px; background:#d9d9d9; border-bottom:1px solid #b0b0b0; display:flex; align-items:center; padding:0 12px; gap:6px; }
+  .dot { width:9px; height:9px; border-radius:50%; background:#b3b3b3; }
+  .url-bar { margin-left:12px; flex:1; height:18px; background:#eee; border:1px solid #c4c4c4; border-radius:9px; }
+
+  .bg-dimmed { position:relative; height:900px; background:#f7f8fa; overflow:hidden; }
+  .bg-fake-sidebar { position:absolute; left:0; top:0; bottom:0; width:220px; background:#2b3446; }
+  .bg-fake-card { position:absolute; left:180px; right:180px; top:30px; bottom:30px; background:#fff; border:1px solid #e2e4e9; border-radius:8px; }
+  .dim-overlay { position:absolute; inset:0; background: rgba(20,24,34,0.55); }
+
+  .modal { position:absolute; top:190px; left:440px; width:400px; background:#fff; border-radius:8px; box-shadow:0 14px 44px rgba(0,0,0,0.3); overflow:hidden; }
+  .modal-header { padding:20px 24px 12px 24px; text-align:center; }
+  .warn-icon { width:48px; height:48px; border-radius:50%; background:#fdf3e3; color:#b3792f; display:flex; align-items:center; justify-content:center; font-size:20px; margin:0 auto 12px auto; }
+  .modal-title { font-size:14.5px; font-weight:bold; color:#222; text-align:center; }
+  .modal-subtitle { font-size:10.5px; color:#999; text-align:center; margin-top:6px; line-height:1.5; padding:0 20px; }
+
+  .modal-body { padding:16px 24px; }
+
+  .emp-summary { display:flex; align-items:center; gap:10px; padding:10px 12px; background:#f7f8fa; border-radius:6px; margin-bottom:18px; }
+  .emp-avatar { width:34px; height:34px; border-radius:50%; background:#6a8fd8; color:#fff; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; flex-shrink:0; }
+  .emp-name { font-size:11.5px; font-weight:bold; color:#333; }
+  .emp-role { font-size:10px; color:#999; }
+
+  .row { margin-bottom:16px; }
+  .field-label { font-size:10.5px; color:#777; margin-bottom:6px; display:block; }
+  .field-box { width:100%; height:36px; border:1.5px solid #bbb; border-radius:4px; background:#fafafa; display:flex; align-items:center; padding:0 10px; font-size:11.5px; color:#444; }
+  .field-box.select::after { content:"▾"; margin-left:auto; color:#999; }
+  .field-box.textarea { height:60px; align-items:flex-start; padding-top:8px; }
+
+  .type-row { display:flex; gap:10px; margin-bottom:16px; }
+  .type-opt { flex:1; text-align:center; padding:10px 6px; border:1.5px solid #ddd; border-radius:6px; font-size:10.5px; color:#777; }
+  .type-opt.selected { border-color:#c25b5b; background:#fdf3f2; color:#c25b5b; font-weight:bold; }
+
+  .checkbox-row { display:flex; align-items:flex-start; gap:8px; font-size:10.5px; color:#555; margin-bottom:16px; line-height:1.5; }
+  .checkbox { width:14px; height:14px; border:1.5px solid #aaa; border-radius:3px; background:#fff; flex-shrink:0; margin-top:1px; }
+  .checkbox.checked { background:#6a8fd8; border-color:#6a8fd8; }
+
+  .impact-box { background:#fbeceb; border:1px dashed #e5b3b0; border-radius:6px; padding:12px 14px; font-size:10px; color:#a34a44; margin-bottom:18px; line-height:1.6; }
+  .impact-box b { color:#8a3a35; }
+
+  .modal-footer { display:flex; gap:10px; padding:16px 24px 22px 24px; }
+  .btn-cancel { flex:1; padding:11px; background:#fff; border:1.5px solid #ccc; border-radius:4px; font-size:11.5px; color:#666; text-align:center; font-weight:bold; }
+  .btn-confirm { flex:1; padding:11px; background:#c25b5b; border:1.5px solid #c25b5b; border-radius:4px; font-size:11.5px; color:#fff; text-align:center; font-weight:bold; }
+
+  .req-note { margin-top:20px; padding-top:14px; border-top:1px dashed #ddd; font-size:10.5px; color:#999; line-height:1.7; width:1246px; }
+  .legend { margin-top:16px; background:#fff; border:1px solid #ddd; border-radius:4px; padding:16px 20px; width:1246px; font-size:11.5px; color:#666; line-height:1.8; }
+  .legend b { color:#333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Подтверждение архивации/увольнения сотрудника</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.3 ТЗ</div>
+</div>
+<div class="frame-title">Экран 9 из 10 · Блок «Оргструктура и персонал» — Подтверждение архивации/увольнения (открывается из карточки сотрудника или списка)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="bg-dimmed">
+    <div class="bg-fake-sidebar"></div>
+    <div class="bg-fake-card"></div>
+    <div class="dim-overlay"></div>
+
+    <div class="modal">
+      <div class="modal-header">
+        <div class="warn-icon">⚠</div>
+        <div class="modal-title">Архивировать сотрудника?</div>
+        <div class="modal-subtitle">Это действие ограничит доступ сотрудника к системе. История обучения и тестирований будет сохранена.</div>
+      </div>
+
+      <div class="modal-body">
+        <div class="emp-summary">
+          <div class="emp-avatar">СК</div>
+          <div>
+            <div class="emp-name">Смирнов Кирилл Леонидович</div>
+            <div class="emp-role">Формовщик · Цех №1, литьё</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="field-label">Тип действия</span>
+          <div class="type-row">
+            <div class="type-opt selected">📦 Архивировать</div>
+            <div class="type-opt">🚪 Уволить</div>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="field-label">Дата <span style="color:#c25b5b;">*</span></span>
+          <div class="field-box">27.07.2026</div>
+        </div>
+
+        <div class="row">
+          <span class="field-label">Причина / комментарий</span>
+          <div class="field-box textarea">Временно переведён на другой участок производства подрядчика</div>
+        </div>
+
+        <div class="checkbox-row">
+          <div class="checkbox checked" style="background:#b9c3d6;border-color:#b9c3d6;"></div>
+          <span>История обучения, тестирований и заметок сохраняется <i>(всегда, отключить нельзя — п. 4.2.3, 4.2.13)</i></span>
+        </div>
+
+        <div class="impact-box">
+          <b>Что произойдёт:</b> доступ сотрудника к PWA будет отключён; назначенные, но не пройденные тесты будут отменены; карточка переместится в статус «В архиве» и останется доступна для просмотра и восстановления в разделе «Сотрудники».
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="btn-cancel">Отменить</div>
+        <div class="btn-confirm">ПОДТВЕРДИТЬ АРХИВАЦИЮ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Реализует функцию «Архивация / увольнение с сохранением истории» (п. 4.2.3 ТЗ).<br>
+  • Различие между «Архивировать» и «Уволить» зафиксировано в п. 4.2.3: архивация обратима — карточка может быть восстановлена в статус «Активен»; увольнение финально и восстановлению не подлежит, история хранится согласно п. 4.2.13.<br>
+  • История обучения, тестирований и заметок сохраняется в полном объёме независимо от выбранного действия; возможность отключить сохранение не предусмотрена (п. 4.2.3, 4.2.13).<br>
+  • Блок «Что произойдёт» — предупреждение о последствиях действия; их перечень зафиксирован в п. 4.2.3: отключение доступа к PWA, отмена назначенных, но не пройденных тестов и ознакомлений с исключением их из расчёта показателей кампаний, изменение статуса карточки.<br>
+  • После подтверждения — возврат к списку сотрудников с уведомлением об успешном выполнении действия.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3 «Подсистема «Управление персоналом»»):</b><br>
+  1) Функция: «Архивация / увольнение с сохранением истории».<br>
+  2) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

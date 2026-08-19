@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phones-row { display: flex; gap: 40px; align-items: flex-start; }
+  .phone-block { display: flex; flex-direction: column; align-items: center; }
+  .phone-label { font-size: 11.5px; font-weight: bold; color: #666; margin-bottom: 10px; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #fff; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #222; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; }
+
+  .app-content { flex: 1; padding: 20px 22px; display: flex; flex-direction: column; }
+  .app-logo-row { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; }
+  .logo-box { width: 26px; height: 26px; border-radius: 6px; background: #6a8fd8; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .app-name { font-size: 12px; font-weight: bold; color: #333; }
+
+  .screen-title { font-size: 18px; font-weight: bold; color: #222; margin-bottom: 6px; }
+  .screen-sub { font-size: 11.5px; color: #888; line-height: 1.5; margin-bottom: 26px; }
+
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 6px; display: block; }
+  .field-box { width: 100%; height: 44px; border: 1.5px solid #ccc; border-radius: 8px; background: #fafafa; display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: #333; margin-bottom: 18px; }
+
+  .btn-primary { width: 100%; height: 46px; background: #6a8fd8; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; margin-bottom: 14px; }
+  .btn-primary.disabled { background: #dbe2f2; color: #fff; }
+  .helper-text { font-size: 10.5px; color: #999; text-align: center; line-height: 1.6; }
+  .link-text { color: #6a8fd8; font-weight: bold; }
+
+  .otp-row { display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; }
+  .otp-cell { width: 42px; height: 50px; border: 1.5px solid #ccc; border-radius: 8px; background: #fafafa; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #999; }
+  .otp-cell.filled { color: #333; border-color: #999; }
+  .otp-cell.active { border-color: #6a8fd8; background: #f2f5fc; }
+
+  .timer-row { text-align: center; font-size: 11px; color: #888; margin-bottom: 22px; }
+
+  .alt-auth-box {
+    margin-top: auto; padding-top: 18px; border-top: 1px solid #f0f1f4; text-align: center;
+  }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA сотрудника — вход по SMS-коду</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник · PWA, мобильный экран (от 360 px) · Согласно п. 4.2.7, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 1 из 7 · Блок «PWA сотрудника» — Вход по номеру телефона</div>
+
+<div class="phones-row">
+
+  <div class="phone-block">
+    <div class="phone-label">Шаг 1 · Ввод номера телефона</div>
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="notch"></div>
+        <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+        <div class="app-content">
+          <div class="app-logo-row"><div class="logo-box">АО</div><div class="app-name">АСУОП</div></div>
+
+          <div class="screen-title">Вход в систему</div>
+          <div class="screen-sub">Введите номер телефона, привязанный к вашей карточке сотрудника — на него придёт код для входа</div>
+
+          <span class="field-label">Номер телефона</span>
+          <div class="field-box">+7 900 123-45-01</div>
+
+          <div class="btn-primary">ПОЛУЧИТЬ КОД</div>
+
+          <div class="helper-text">Нажимая «Получить код», вы соглашаетесь на обработку персональных данных</div>
+
+          <div class="alt-auth-box">
+            <div class="helper-text">Нет личного телефона? <span class="link-text">Войти через терминал подразделения</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phone-block">
+    <div class="phone-label">Шаг 2 · Подтверждение кода из SMS</div>
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="notch"></div>
+        <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+        <div class="app-content">
+          <div class="app-logo-row"><div class="logo-box">АО</div><div class="app-name">АСУОП</div></div>
+
+          <div class="screen-title">Введите код из SMS</div>
+          <div class="screen-sub">Код отправлен на номер<br><b>+7 900 •••-45-01</b></div>
+
+          <div class="otp-row">
+            <div class="otp-cell filled">4</div>
+            <div class="otp-cell filled">8</div>
+            <div class="otp-cell active">2</div>
+            <div class="otp-cell"></div>
+          </div>
+
+          <div class="timer-row">Код действителен: <b>01:47</b> · <span class="link-text">Отправить повторно</span></div>
+
+          <div class="btn-primary disabled">ПОДТВЕРДИТЬ</div>
+
+          <div class="alt-auth-box">
+            <div class="helper-text"><span class="link-text">← Изменить номер телефона</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Пользовательский путь — согласно п. 4.2.7: сотрудник получает SMS со ссылкой → переходит по ссылке (открывается PWA-оболочка в браузере) → авторизация по номеру телефона (одноразовый код).<br>
+  • Код — 4 цифры (п. 4.2.7): код действует 5 минут, используется однократно, повторная отправка — не чаще одного раза в 60 секунд. Для входа кадровика и администратора применяется код из 6 цифр (п. 4.6), для общего терминала подразделения — код из 6 цифр (п. 4.2.7).<br>
+  • Кнопка «Подтвердить» неактивна, пока код не введён полностью.<br>
+  • Ссылка «Войти через терминал подразделения» — переход к альтернативному сценарию для сотрудников без личного телефона (см. следующий wireframe этого блока, п. 4.2.7 «Альтернативная аутентификация»).<br>
+  • Технические ограничения интерфейса — согласно п. 4.2.7: поддержка последних двух мажорных версий Chrome/Safari/Yandex Browser на Android/iOS, минимальные версии Android 9 и iOS 14, адаптивная вёрстка от 360 px по ширине.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.7 «Модуль тестирования (сторона сотрудника — PWA)»):</b><br>
+  1) Пользовательский путь: SMS со ссылкой → PWA-оболочка в браузере → авторизация по номеру телефона (одноразовый код) → список назначенных материалов.<br>
+  2) Требования к совместимости: последние 2 мажорные версии Chrome/Safari/Yandex Browser (Android/iOS), минимум Android 9 / iOS 14, адаптивная вёрстка от 360 px.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экранов), без финального визуального стиля.
+</div>
+
+</body>
+</html>

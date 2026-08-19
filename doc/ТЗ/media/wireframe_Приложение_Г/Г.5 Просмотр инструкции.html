@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #6b7280; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #fff; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; z-index: 5; }
+
+  .doc-topbar { background: #3d4452; padding: 10px 16px; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .back-btn { color: #cfd3db; font-size: 14px; }
+  .doc-title-mini { font-size: 11px; color: #fff; font-weight: bold; flex: 1; }
+  .dl-btn { font-size: 10.5px; color: #cfd3db; }
+
+  .pdf-viewport { flex: 1; overflow-y: auto; display: flex; justify-content: center; padding: 16px; }
+  .pdf-page { width: 280px; min-height: 400px; background: #fff; padding: 24px 20px; font-size: 8.5px; color: #999; box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+  .pdf-h { font-size: 11px; font-weight: bold; color: #444; margin-bottom: 4px; }
+  .pdf-sub { font-size: 8px; color: #aaa; margin-bottom: 16px; }
+  .pdf-line { height: 5px; background: #eee; border-radius: 2px; margin-bottom: 7px; }
+  .pdf-line.short { width: 60%; }
+
+  .confirm-bar {
+    background: #fff; padding: 16px 20px 20px 20px; flex-shrink: 0; border-top: 1px solid #eee;
+  }
+  .scroll-hint { font-size: 9.5px; color: #b3792f; text-align: center; margin-bottom: 10px; background: #fdf3e3; border-radius: 6px; padding: 6px; }
+  .confirm-btn { width: 100%; height: 48px; background: #4a8f5c; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: bold; gap: 6px; }
+  .confirm-btn.disabled { background: #d5d8e0; }
+  .confirm-hint { font-size: 9px; color: #aaa; text-align: center; margin-top: 8px; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA — просмотр инструкции и подтверждение ознакомления</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник · PWA, мобильный экран · Согласно п. 4.2.7, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 4 из 7 · Блок «PWA сотрудника» — Просмотр инструкции</div>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="notch"></div>
+    <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+
+    <div class="doc-topbar">
+      <span class="back-btn">←</span>
+      <span class="doc-title-mini">Инструктаж по ТБ на высоте</span>
+      <span class="dl-btn">⭳ PDF</span>
+    </div>
+
+    <div class="pdf-viewport">
+      <div class="pdf-page">
+        <div class="pdf-h">Инструктаж по технике безопасности при работе на высоте</div>
+        <div class="pdf-sub">ООО «Компания» · Цех №1, литьё</div>
+        <div class="pdf-line" style="width:90%"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line short"></div>
+        <div class="pdf-line" style="width:85%; margin-top:14px;"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line"></div>
+        <div class="pdf-line short"></div>
+        <div class="pdf-line" style="width:70%; margin-top:14px;"></div>
+        <div class="pdf-line"></div>
+      </div>
+    </div>
+
+    <div class="confirm-bar">
+      <div class="scroll-hint">Долистайте до конца документа, чтобы подтвердить ознакомление</div>
+      <div class="confirm-btn disabled">✓ ПОДТВЕРЖДАЮ, ЧТО ОЗНАКОМЛЕН</div>
+      <div class="confirm-hint">Дата и время подтверждения будут зафиксированы автоматически</div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Для инструкций (не тестов) — согласно п. 4.2.7: просмотр инструкции в облачном интерфейсе; кнопка «Скачать PDF»; обязательное подтверждение прочтения в конце (кнопка «Подтверждаю, что ознакомлен» с фиксацией даты и времени) — «в стиле лендинга», то есть крупная заметная кнопка, а не мелкий чекбокс.<br>
+  • Кнопка подтверждения неактивна, пока сотрудник не долистал документ до конца — техническая мера, чтобы «ознакомлен» означало реальное прочтение, а не формальный клик; это разумное дополнение, деталь его реализации в ТЗ не описана.<br>
+  • Встроенный просмотрщик PDF — прямое требование п. 4.3 «встроенный просмотрщик PDF и изображений».<br>
+  • После подтверждения — статус материала в списке (см. предыдущий wireframe) меняется на «Выполнено», запись передаётся в реестр ознакомлений кадровика.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.7 «Для инструкций (не тестов)»):</b><br>
+  1) Просмотр инструкции в облачном интерфейсе.<br>
+  2) Кнопка «Скачать PDF».<br>
+  3) Обязательное подтверждение прочтения в конце (кнопка «Подтверждаю, что ознакомлен» с фиксацией даты и времени).<br>
+  4) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля; содержимое PDF — условный плейсхолдер.
+</div>
+
+</body>
+</html>

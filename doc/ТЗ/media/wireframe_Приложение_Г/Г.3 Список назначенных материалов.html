@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #f7f8fa; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #222; background: #fff; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; }
+
+  .app-header { background: #fff; padding: 14px 20px 16px 20px; border-bottom: 1px solid #eee; }
+  .greeting { font-size: 11px; color: #999; }
+  .user-name { font-size: 15px; font-weight: bold; color: #222; margin-top: 2px; }
+
+  .app-content { flex: 1; overflow-y: auto; padding: 16px 18px 8px 18px; }
+
+  .summary-chips { display: flex; gap: 8px; margin-bottom: 16px; }
+  .chip-stat { flex: 1; background: #fff; border-radius: 8px; padding: 10px; text-align: center; }
+  .chip-num { font-size: 16px; font-weight: bold; color: #2b3446; }
+  .chip-num.danger { color: #c25b5b; }
+  .chip-label { font-size: 8.5px; color: #999; margin-top: 2px; }
+
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; }
+  .ftab { font-size: 10.5px; padding: 6px 12px; border-radius: 14px; background: #fff; color: #777; white-space: nowrap; }
+  .ftab.active { background: #6a8fd8; color: #fff; font-weight: bold; }
+
+  .material-card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .material-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #fff; flex-shrink: 0; }
+  .material-icon.instr { background: #6a8fd8; }
+  .material-icon.test { background: #8a6fd8; }
+  .material-body { flex: 1; }
+  .material-title { font-size: 12px; font-weight: bold; color: #333; line-height: 1.4; margin-bottom: 4px; }
+  .material-meta { font-size: 9.5px; color: #999; }
+  .status-pill { font-size: 8.5px; font-weight: bold; padding: 3px 8px; border-radius: 8px; display: inline-block; margin-top: 6px; }
+  .status-pill.new { background: #eef1fb; color: #3d5a99; }
+  .status-pill.overdue { background: #fbeceb; color: #c25b5b; }
+  .status-pill.progress { background: #fdf3e3; color: #b3792f; }
+  .status-pill.done { background: #eaf3ec; color: #4a8f5c; }
+
+  .bottom-tabbar { height: 56px; background: #fff; border-top: 1px solid #eee; display: flex; flex-shrink: 0; }
+  .tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9px; color: #aaa; }
+  .tab-item.active { color: #6a8fd8; font-weight: bold; }
+  .tab-icon { font-size: 15px; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA — список назначенных материалов</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник · PWA, мобильный экран · Согласно п. 4.2.7, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 3 из 7 · Блок «PWA сотрудника» — Главный экран (список материалов)</div>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="notch"></div>
+    <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+
+    <div class="app-header">
+      <div class="greeting">Добрый день,</div>
+      <div class="user-name">Смирнов Кирилл</div>
+    </div>
+
+    <div class="app-content">
+      <div class="summary-chips">
+        <div class="chip-stat"><div class="chip-num">5</div><div class="chip-label">Назначено</div></div>
+        <div class="chip-stat"><div class="chip-num danger">1</div><div class="chip-label">Просрочено</div></div>
+        <div class="chip-stat"><div class="chip-num">3</div><div class="chip-label">Выполнено</div></div>
+      </div>
+
+      <div class="filter-tabs">
+        <div class="ftab active">Все</div>
+        <div class="ftab">Новые</div>
+        <div class="ftab">Просроченные</div>
+        <div class="ftab">Выполненные</div>
+      </div>
+
+      <div class="material-card">
+        <div class="material-icon instr">📄</div>
+        <div class="material-body">
+          <div class="material-title">Инструктаж по ТБ на высоте</div>
+          <div class="material-meta">Инструкция · Срок: 28.07.2026</div>
+          <span class="status-pill overdue">Просрочено</span>
+        </div>
+      </div>
+
+      <div class="material-card">
+        <div class="material-icon test">📝</div>
+        <div class="material-body">
+          <div class="material-title">Тест: пожарная безопасность (цех 2)</div>
+          <div class="material-meta">Тест · 12 вопросов · Срок: 30.07.2026</div>
+          <span class="status-pill new">Новое</span>
+        </div>
+      </div>
+
+      <div class="material-card">
+        <div class="material-icon instr">📄</div>
+        <div class="material-body">
+          <div class="material-title">Работа с погрузчиком — инструктаж</div>
+          <div class="material-meta">Инструкция · Срок: 02.08.2026</div>
+          <span class="status-pill progress">В работе</span>
+        </div>
+      </div>
+
+      <div class="material-card">
+        <div class="material-icon test">📝</div>
+        <div class="material-body">
+          <div class="material-title">Итоговая аттестация ТБ</div>
+          <div class="material-meta">Тест · 20 вопросов · Пройден 26.07.2026</div>
+          <span class="status-pill done">Выполнено · 86%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-tabbar">
+      <div class="tab-item active"><span class="tab-icon">📋</span>Материалы</div>
+      <div class="tab-item"><span class="tab-icon">🔔</span>Уведомления</div>
+      <div class="tab-item"><span class="tab-icon">👤</span>Профиль</div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Реализует шаг пользовательского пути п. 4.2.7: «отображение списка назначенных материалов / тестов».<br>
+  • Индикаторы статуса — прямое требование п. 4.3 «Список назначенных материалов с индикаторами статуса»: новое, просрочено, в процессе (открыто, но не завершено), выполнено (с баллом для тестов).<br>
+  • Нижняя таб-панель (Материалы / Уведомления / Профиль) — минималистичная навигация, соответствующая требованию п. 4.3 «минималистичный интерфейс, оптимизированный под мобильные устройства»; конкретный состав вкладок не детализирован в ТЗ.<br>
+  • Клик по карточке с типом «Инструкция» открывает просмотрщик документа (см. следующий wireframe), с типом «Тест» — экран прохождения теста.<br>
+  • Просроченные материалы выделены красным статусом — цветовая индикация по аналогии с сигнализацией и эскалацией в веб-кабинете кадровика (см. п. 4.2.8).
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.7, 4.3 «Требования к интерфейсу сотрудника»):</b><br>
+  1) Пользовательский путь: список назначенных материалов / тестов после авторизации.<br>
+  2) Требования к интерфейсу сотрудника (PWA): минималистичный интерфейс, оптимизированный под мобильные устройства; список назначенных материалов с индикаторами статуса; встроенный просмотрщик PDF и изображений; интерфейс тестирования с индикатором прогресса.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

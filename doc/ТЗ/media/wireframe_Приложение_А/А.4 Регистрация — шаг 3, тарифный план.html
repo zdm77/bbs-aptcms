@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1000px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+  .screen { width: 920px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+  .body-area { padding: 32px 56px 40px 56px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; margin-bottom: 6px; }
+  .page-sub { font-size: 12px; color: #888; margin-bottom: 26px; }
+
+  .stepper { display: flex; align-items: center; margin-bottom: 10px; }
+  .step { display: flex; align-items: center; flex-direction: column; width: 130px; text-align: center; }
+  .step-circle {
+    width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #999;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: bold; color: #777; background: #fff; margin-bottom: 6px;
+  }
+  .step.active .step-circle { border-color: #6a8fd8; color: #fff; background: #6a8fd8; }
+  .step.done .step-circle { border-color: #9db3e0; color: #fff; background: #9db3e0; }
+  .step.skippable .step-circle { border-style: dashed; color: #bbb; }
+  .step-label { font-size: 10.5px; color: #888; line-height: 1.3; }
+  .step.active .step-label { color: #444; font-weight: bold; }
+  .step.done .step-label { color: #999; }
+  .step-line { flex: 1; height: 1.5px; background: #ccc; margin: 0 -4px; margin-bottom: 22px; }
+  .step-line.done { background: #9db3e0; }
+  .stepper-note {
+    font-size: 10px; color: #9aa5c2; font-style: italic; margin-bottom: 26px;
+  }
+
+  .section-title {
+    font-size: 13px; font-weight: bold; color: #555; margin: 22px 0 14px 0;
+    padding-bottom: 6px; border-bottom: 1px solid #e5e5e5;
+  }
+
+  /* Trial banner */
+  .trial-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    border: 1.5px dashed #6a8fd8; background: #f5f8fd; border-radius: 6px;
+    padding: 16px 20px; margin-bottom: 24px;
+  }
+  .trial-left { display: flex; align-items: center; gap: 14px; }
+  .trial-icon {
+    width: 40px; height: 40px; border-radius: 50%; background: #6a8fd8; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold;
+    flex-shrink: 0;
+  }
+  .trial-title { font-size: 13.5px; font-weight: bold; color: #3d5a99; margin-bottom: 3px; }
+  .trial-sub { font-size: 11px; color: #6a7fa8; line-height: 1.5; }
+  .trial-badge {
+    font-size: 9.5px; font-weight: bold; color: #fff; background: #6a8fd8;
+    padding: 3px 8px; border-radius: 3px; letter-spacing: 0.5px; margin-left: 8px;
+  }
+  .btn-trial {
+    padding: 10px 20px; background: #fff; border: 1.5px solid #6a8fd8; border-radius: 4px;
+    font-size: 11.5px; font-weight: bold; color: #3d5a99; white-space: nowrap;
+  }
+
+  .or-divider {
+    display: flex; align-items: center; gap: 10px; margin: 4px 0 22px 0; font-size: 10px; color: #aaa;
+  }
+  .or-divider .line { flex: 1; height: 1px; background: #e5e5e5; }
+
+  .plans { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 24px; }
+  .plan-card {
+    border: 1.5px solid #ccc; border-radius: 6px; padding: 18px 16px; background: #fafafa;
+    display: flex; flex-direction: column; position: relative;
+  }
+  .plan-card.selected { border-color: #6a8fd8; background: #f5f8fd; border-width: 2px; }
+  .plan-check {
+    position: absolute; top: 14px; right: 14px; width: 16px; height: 16px;
+    border-radius: 50%; border: 1.5px solid #bbb; background: #fff;
+  }
+  .plan-card.selected .plan-check { border-color: #6a8fd8; background: #6a8fd8; }
+  .plan-name { font-size: 14px; font-weight: bold; color: #444; margin-bottom: 4px; }
+  .plan-price { font-size: 11px; color: #999; margin-bottom: 14px; }
+  .plan-param { font-size: 10.5px; color: #777; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .plan-param b { color: #555; font-weight: 600; }
+
+  .period-row { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; font-size: 11.5px; color: #555; }
+  .radio-opt { display: flex; align-items: center; gap: 6px; }
+  .radio-circle { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid #aaa; background: #fff; }
+  .radio-opt.checked .radio-circle { border-color: #6a8fd8; background: #6a8fd8; box-shadow: inset 0 0 0 2.5px #fff; }
+
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #666; margin-bottom: 26px; }
+  .checkbox { width: 14px; height: 14px; border: 1.5px solid #aaa; border-radius: 2px; background: #fff; }
+  .checkbox.checked { background: #6a8fd8; border-color: #6a8fd8; }
+
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+  .btn-primary {
+    padding: 12px 34px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 12.5px; font-weight: bold; color: #555; letter-spacing: 0.5px;
+  }
+  .btn-secondary {
+    padding: 12px 28px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 12.5px; color: #888;
+  }
+
+  .req-note {
+    margin-top: 30px; padding-top: 16px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 886px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Регистрация предприятия</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия (владелец аккаунта) · Веб-интерфейс, десктоп · Согласно п. 4.2.1 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Мастер регистрации предприятия (шаг 3 из 3 — тарифный план)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="body-area">
+
+    <div class="page-title">Выбор тарифного плана</div>
+    <div class="page-sub">Тариф определяет лимиты подсистем предприятия — состав и стоимость фиксируются в приложении к договору</div>
+
+    <div class="stepper">
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Данные<br>организации</div>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step done skippable">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Банковские реквизиты<br>(необяз. для пробного)</div>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step active">
+        <div class="step-circle">3</div>
+        <div class="step-label">Тарифный<br>план</div>
+      </div>
+    </div>
+    <div class="stepper-note">↑ При выборе бесплатного пробного тарифа шаг «Банковские реквизиты» пропускается</div>
+
+    <div class="trial-banner">
+      <div class="trial-left">
+        <div class="trial-icon">★</div>
+        <div>
+          <div class="trial-title">Пробный тариф <span class="trial-badge">БЕСПЛАТНО</span></div>
+          <div class="trial-sub">До 5 сотрудников включительно · без оплаты · без банковских реквизитов · вся функциональность системы</div>
+        </div>
+      </div>
+      <div class="btn-trial">НАЧАТЬ БЕСПЛАТНО →</div>
+    </div>
+
+    <div class="or-divider"><div class="line"></div><span>ИЛИ ВЫБРАТЬ ПЛАТНЫЙ ТАРИФ</span><div class="line"></div></div>
+
+    <div class="section-title">ПЛАТНЫЕ ТАРИФЫ</div>
+
+    <div class="plans">
+      <div class="plan-card">
+        <div class="plan-check"></div>
+        <div class="plan-name">Базовый</div>
+        <div class="plan-price">от ___ ₽ / период</div>
+        <div class="plan-param"><span>Лимит сотрудников</span><b>до 50</b></div>
+        <div class="plan-param"><span>Файловое хранилище</span><b>___ ГБ</b></div>
+        <div class="plan-param"><span>Рассылок в месяц</span><b>___</b></div>
+        <div class="plan-param"><span>ИИ-генераций в месяц</span><b>___</b></div>
+      </div>
+      <div class="plan-card selected">
+        <div class="plan-check"></div>
+        <div class="plan-name">Стандарт</div>
+        <div class="plan-price">от ___ ₽ / период</div>
+        <div class="plan-param"><span>Лимит сотрудников</span><b>до 250</b></div>
+        <div class="plan-param"><span>Файловое хранилище</span><b>___ ГБ</b></div>
+        <div class="plan-param"><span>Рассылок в месяц</span><b>___</b></div>
+        <div class="plan-param"><span>ИИ-генераций в месяц</span><b>___</b></div>
+      </div>
+      <div class="plan-card">
+        <div class="plan-check"></div>
+        <div class="plan-name">Про</div>
+        <div class="plan-price">от ___ ₽ / период</div>
+        <div class="plan-param"><span>Лимит сотрудников</span><b>без огранич.</b></div>
+        <div class="plan-param"><span>Файловое хранилище</span><b>___ ГБ</b></div>
+        <div class="plan-param"><span>Рассылок в месяц</span><b>___</b></div>
+        <div class="plan-param"><span>ИИ-генераций в месяц</span><b>___</b></div>
+      </div>
+    </div>
+
+    <div class="section-title">ПЕРИОД ДЕЙСТВИЯ (для платных тарифов)</div>
+    <div class="period-row">
+      <div class="radio-opt"><div class="radio-circle"></div><span>Месяц</span></div>
+      <div class="radio-opt checked"><div class="radio-circle"></div><span>Квартал</span></div>
+      <div class="radio-opt"><div class="radio-circle"></div><span>Год</span></div>
+    </div>
+
+    <div class="checkbox-row">
+      <div class="checkbox checked"></div>
+      <span>Включить автопродление тарифа</span>
+    </div>
+
+    <div class="btn-row">
+      <div class="btn-secondary">← Назад</div>
+      <div class="btn-primary">ЗАВЕРШИТЬ РЕГИСТРАЦИЮ</div>
+    </div>
+
+    <div class="req-note">
+      Примечания:<br>
+      • <b>Пробный тариф:</b> бесплатно, лимит — до 5 сотрудников включительно; доступен без заполнения банковских реквизитов (шаг 2 мастера регистрации пропускается); функциональность системы не ограничивается, кроме лимита сотрудников. При превышении лимита в 5 сотрудников или по истечении срока действия пробного тарифа (30 календарных дней с даты регистрации предприятия, п. 4.2.1) — предложение перейти на один из платных тарифных планов.<br>
+      • Точный состав и стоимость платных тарифов фиксируются в отдельном приложении к договору и подтягиваются в интерфейс (см. п. 4.2.1 ТЗ) — суммы на макете условны.<br>
+      • Параметры платного тарифа: лимит сотрудников, объём файлового хранилища, число рассылок в месяц, доступность ИИ-конструкторов, период действия (месяц/квартал/год) с автопродлением или без.<br>
+      • После нажатия «Начать бесплатно» или «Завершить регистрацию»: создаётся личный кабинет предприятия и учётная запись «Администратор предприятия»; для платных тарифов дополнительно формируется первый счёт на основе банковских реквизитов.<br>
+      • Пользователь переходит в личный кабинет предприятия (дашборд).
+    </div>
+
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ v2.2 (п. 4.2.1 «Личный кабинет предприятия» → Тарифные планы):</b><br>
+  1) Помимо платных тарифов, предусмотрен <b>бесплатный пробный тариф</b> (Free/Trial) — лимит до 5 сотрудников, без оплаты и без обязательного заполнения банковских реквизитов.<br>
+  2) Платное предприятие подключается по одному из тарифных планов, определяющих лимиты подсистем: объём хранилища, число сотрудников, число рассылок в месяц, доступность ИИ-конструкторов.<br>
+  3) Период действия платного тарифа — месяц / квартал / год, с автопродлением или без.<br>
+  4) Состав и стоимость платных тарифов фиксируются в отдельном приложении к договору и отображаются в личном кабинете предприятия.<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

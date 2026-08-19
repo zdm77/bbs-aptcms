@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #fff; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #222; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; z-index:5; }
+
+  .test-topbar { padding: 8px 18px 14px 18px; border-bottom: 1px solid #eee; }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .back-btn { font-size: 14px; color: #888; }
+  .timer-badge { font-size: 10.5px; font-weight: bold; color: #b3792f; background: #fdf3e3; padding: 4px 10px; border-radius: 8px; }
+  .progress-track { height: 6px; background: #eef0f4; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 92%; background: #6a8fd8; border-radius: 3px; }
+  .progress-label { font-size: 9.5px; color: #999; margin-top: 6px; text-align: right; }
+
+  .app-content { flex: 1; overflow-y: auto; padding: 20px 20px 8px 20px; }
+  .q-number-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .q-number { font-size: 10px; color: #6a8fd8; font-weight: bold; letter-spacing: 0.5px; }
+  .q-type-badge { font-size: 9px; font-weight: bold; color: #8a6fd8; background: #f0eefd; padding: 3px 9px; border-radius: 8px; }
+  .q-text { font-size: 14px; font-weight: bold; color: #222; line-height: 1.5; margin-bottom: 8px; }
+  .q-hint { font-size: 10.5px; color: #999; line-height: 1.5; margin-bottom: 18px; }
+
+  .answer-box {
+    width: 100%; min-height: 140px; border: 1.5px solid #ccc; border-radius: 10px; background: #fafafa;
+    padding: 14px; font-size: 12.5px; color: #444; line-height: 1.6; margin-bottom: 8px;
+  }
+  .answer-placeholder { color: #aaa; }
+  .char-count-row { display: flex; justify-content: space-between; font-size: 9.5px; color: #bbb; margin-bottom: 20px; }
+
+  .ai-note-box {
+    background: #f7f9fd; border: 1px dashed #b9c8ea; border-radius: 8px; padding: 12px 14px;
+    font-size: 10px; color: #6a7fa8; line-height: 1.6; display: flex; gap: 8px;
+  }
+
+  .bottom-nav { padding: 14px 20px 20px 20px; border-top: 1px solid #eee; display: flex; gap: 10px; flex-shrink: 0; }
+  .btn-back { flex: 1; height: 46px; border: 1.5px solid #ccc; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #777; font-weight: bold; }
+  .btn-next { flex: 2; height: 46px; background: #6a8fd8; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: bold; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA — открытый вопрос (текстовый ответ)</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник · PWA, мобильный экран · Согласно п. 4.2.5, 4.2.7, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Блок «PWA сотрудника» — Прохождение теста, открытый вопрос (альтернатива варианту с выбором ответа)</div>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="notch"></div>
+    <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+
+    <div class="test-topbar">
+      <div class="topbar-row">
+        <span class="back-btn">✕ Выйти</span>
+        <span class="timer-badge">⏱ 00:58</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="progress-label">Вопрос 11 из 12</div>
+    </div>
+
+    <div class="app-content">
+      <div class="q-number-row">
+        <span class="q-number">ВОПРОС 11</span>
+        <span class="q-type-badge">Открытый вопрос</span>
+      </div>
+      <div class="q-text">Опишите своими словами порядок действий при обнаружении неисправности страховочной привязи перед началом работы на высоте.</div>
+      <div class="q-hint">Дайте развёрнутый ответ — минимум 1–2 предложения</div>
+
+      <div class="answer-box">
+        <span class="answer-placeholder">Введите ответ здесь…</span>
+      </div>
+      <div class="char-count-row"><span>0 / 500</span><span>Минимум 20 символов</span></div>
+
+      <div class="ai-note-box">
+        <span>🤖</span>
+        <span>Ответ проверяется автоматически ИИ-модулем. При низкой уверенности оценки — направляется кадровику на ручную проверку.</span>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="btn-back">← Назад</div>
+      <div class="btn-next">Далее →</div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Закрывает пробел, отмеченный в wireframe «Прохождение теста» (закрытый вопрос): конструктор тестов (п. 4.2.5) поддерживает открытые вопросы с ИИ-оценкой — этот экран показывает соответствующее состояние интерфейса.<br>
+  • Вместо вариантов ответа — многострочное текстовое поле; ограничение символов (500 на макете) и минимальная длина ответа (20 символов) — условные значения, точные лимиты не зафиксированы в ТЗ и задаются в конструкторе теста при создании конкретного открытого вопроса.<br>
+  • Пояснение про автоматическую ИИ-проверку и возможную маршрутизацию кадровику — прямое отражение логики из п. 4.2.5 «Контроль качества ИИ-оценки открытых ответов»; показ этого пояснения сотруднику до отправки ответа не описан в ТЗ явно, добавлено для прозрачности процесса.<br>
+  • После отправки теста с открытым вопросом — сотрудник попадает в состояние «Ответы отправлены, на проверке у кадровика» (см. wireframe «Результат теста», второе состояние).<br>
+  • Кнопка «Далее» здесь не блокируется отсутствием ответа на макете, чтобы показать общий вид элемента — фактическая валидация (обязателен ли ответ, разрешён ли пропуск открытого вопроса) не детализирована в ТЗ.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.5 «Конструктор тестов (ИИ)», п. 4.2.7):</b><br>
+  1) Тесты могут содержать открытые вопросы с автоматической ИИ-оценкой ответа и контролем качества этой оценки; при низкой уверенности модели — маршрутизация кадровику для ручной проверки.<br>
+  2) «Прохождение теста — выбор ответов на вопросы» (п. 4.2.7) — для открытых вопросов это текстовый ввод вместо выбора варианта.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

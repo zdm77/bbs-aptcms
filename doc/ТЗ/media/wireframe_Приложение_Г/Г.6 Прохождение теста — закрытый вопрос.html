@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #fff; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #222; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; z-index:5; }
+
+  .test-topbar { padding: 8px 18px 14px 18px; border-bottom: 1px solid #eee; }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .back-btn { font-size: 14px; color: #888; }
+  .timer-badge { font-size: 10.5px; font-weight: bold; color: #b3792f; background: #fdf3e3; padding: 4px 10px; border-radius: 8px; }
+  .progress-track { height: 6px; background: #eef0f4; border-radius: 3px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 42%; background: #6a8fd8; border-radius: 3px; }
+  .progress-label { font-size: 9.5px; color: #999; margin-top: 6px; text-align: right; }
+
+  .app-content { flex: 1; overflow-y: auto; padding: 20px 20px 8px 20px; }
+  .q-number { font-size: 10px; color: #6a8fd8; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .q-text { font-size: 14px; font-weight: bold; color: #222; line-height: 1.5; margin-bottom: 22px; }
+
+  .option-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border: 1.5px solid #ddd; border-radius: 8px; margin-bottom: 10px; }
+  .option-row.selected { border-color: #6a8fd8; background: #f2f5fc; }
+  .option-radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #bbb; flex-shrink: 0; }
+  .option-row.selected .option-radio { border-color: #6a8fd8; background: #6a8fd8; box-shadow: inset 0 0 0 3px #fff; }
+  .option-text { font-size: 12px; color: #333; line-height: 1.4; }
+
+  .bottom-nav { padding: 14px 20px 20px 20px; border-top: 1px solid #eee; display: flex; gap: 10px; flex-shrink: 0; }
+  .btn-back { flex: 1; height: 46px; border: 1.5px solid #ccc; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #777; font-weight: bold; }
+  .btn-next { flex: 2; height: 46px; background: #6a8fd8; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12.5px; font-weight: bold; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA — прохождение теста</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник · PWA, мобильный экран · Согласно п. 4.2.5, 4.2.7, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 5 из 7 · Блок «PWA сотрудника» — Прохождение теста</div>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="notch"></div>
+    <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+
+    <div class="test-topbar">
+      <div class="topbar-row">
+        <span class="back-btn">✕ Выйти</span>
+        <span class="timer-badge">⏱ 04:12</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill"></div></div>
+      <div class="progress-label">Вопрос 5 из 12</div>
+    </div>
+
+    <div class="app-content">
+      <div class="q-number">ВОПРОС 5</div>
+      <div class="q-text">Что необходимо проверить перед началом работы на высоте более 1,8 метра?</div>
+
+      <div class="option-row selected">
+        <div class="option-radio"></div>
+        <div class="option-text">Исправность страховочной привязи и точек крепления</div>
+      </div>
+      <div class="option-row">
+        <div class="option-radio"></div>
+        <div class="option-text">Наличие огнетушителя на рабочем месте</div>
+      </div>
+      <div class="option-row">
+        <div class="option-radio"></div>
+        <div class="option-text">Уровень шума в помещении</div>
+      </div>
+      <div class="option-row">
+        <div class="option-radio"></div>
+        <div class="option-text">Наличие питьевой воды поблизости</div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <div class="btn-back">← Назад</div>
+      <div class="btn-next">Далее →</div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Реализует шаг пути п. 4.2.7: «прохождение теста — выбор ответов на вопросы».<br>
+  • Индикатор прогресса — прямое требование п. 4.3 «интерфейс тестирования с индикатором прогресса»: полоса прогресса + счётчик «Вопрос N из M».<br>
+  • Таймер — согласно п. 4.2.7 «Ограничения: таймер на прохождение (опционально)»; показан как пример, включение/выключение таймера — настройка конкретного теста (см. п. 4.2.5 «Конструктор тестов»).<br>
+  • «Назад» позволяет вернуться к предыдущему вопросу и изменить ответ — точное поведение (разрешён ли возврат) не детализировано в ТЗ, показано как разумное умолчание.<br>
+  • Тип вопроса на макете — одиночный выбор; конструктор тестов (п. 4.2.5) также предполагает открытые вопросы с ИИ-оценкой — для них вместо вариантов ответа показывается текстовое поле ввода (отдельное состояние экрана, не детализировано в этом наборе wireframe).<br>
+  • «✕ Выйти» — выход из теста с сохранением прогресса или без (согласно настройке теста — «Управление повторными попытками», п. 4.2.5); точное поведение требует уточнения.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.7, 4.3):</b><br>
+  1) «Прохождение теста — выбор ответов на вопросы»; «интерфейс тестирования с индикатором прогресса».<br>
+  2) Ограничения: число попыток согласно настройке теста (п. 4.2.5); таймер на прохождение (опционально).<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

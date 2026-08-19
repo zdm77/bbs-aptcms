@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Wireframe Карточка кампании рассылки</title><style>
+* { box-sizing: border-box; }
+body { margin:0; padding:26px 22px 40px; background:#e9ebee; color:#1c2530;
+       font-family: -apple-system, "Segoe UI", Arial, Helvetica, sans-serif; font-size:13px; }
+.page { max-width:1120px; margin:0 auto; }
+h1.wf { font-size:20px; margin:0 0 4px; letter-spacing:-.2px; }
+.meta { font-size:11.5px; color:#5c6773; margin-bottom:14px; }
+.screen-badge { display:inline-block; background:#dfe3e8; border:1px solid #c8cfd6; border-radius:3px;
+                padding:5px 11px; font-size:11.5px; font-weight:700; color:#2b3644; margin-bottom:12px; }
+.browser { background:#fff; border:1px solid #c8cfd6; border-radius:6px; overflow:hidden;
+           box-shadow:0 1px 3px rgba(20,30,45,.08); }
+.chrome { background:#e4e7ea; border-bottom:1px solid #d2d7dd; padding:7px 10px; display:flex; align-items:center; gap:8px; }
+.dots span { width:8px; height:8px; border-radius:50%; background:#b9c0c8; display:inline-block; margin-right:4px; }
+.urlbar { flex:1; background:#f4f6f8; border:1px solid #d7dce2; border-radius:3px; height:16px; }
+.app { display:flex; min-height:640px; }
+
+/* sidebar */
+.sb { width:186px; background:#2f3e50; color:#c3ccd6; flex:none; display:flex; flex-direction:column; }
+.sb-logo { display:flex; align-items:center; gap:8px; padding:16px 14px; color:#fff; font-weight:700; font-size:14px; }
+.sb-logo i { width:22px; height:22px; border-radius:4px; background:#3f7fe0; color:#fff; font-size:10px;
+             display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:700; }
+.sb-cap { font-size:9.5px; letter-spacing:.9px; color:#7b8a9a; padding:14px 14px 5px; text-transform:uppercase; }
+.sb a { display:flex; align-items:center; gap:8px; padding:8px 14px; color:#c3ccd6; text-decoration:none; font-size:12px; }
+.sb a.act { background:#3a4c61; color:#fff; font-weight:600; box-shadow:inset 3px 0 0 #4a8cf0; }
+.sb .pill { margin-left:auto; background:#e05a5a; color:#fff; border-radius:9px; font-size:9.5px; padding:1px 6px; font-weight:700; }
+.sb-user { margin-top:auto; border-top:1px solid #3d4d60; padding:12px 14px; display:flex; align-items:center; gap:8px; }
+.sb-user i { width:24px; height:24px; border-radius:50%; background:#54657a; color:#fff; font-style:normal; font-size:9.5px;
+             display:flex; align-items:center; justify-content:center; }
+.sb-user b { color:#fff; font-size:11.5px; font-weight:600; display:block; }
+.sb-user s { color:#8896a6; font-size:10px; text-decoration:none; }
+
+/* content */
+.main { flex:1; background:#f5f6f8; padding:18px 20px 22px; min-width:0; }
+.ph { display:flex; align-items:flex-start; gap:12px; margin-bottom:14px; }
+.ph h2 { margin:0 0 3px; font-size:17px; }
+.ph p { margin:0; color:#6b7684; font-size:11.5px; }
+.ph .sp { margin-left:auto; display:flex; gap:8px; align-items:center; }
+.btn { border:1px solid #ccd3da; background:#fff; color:#31404f; border-radius:4px; padding:7px 11px;
+       font-size:11.5px; display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+.btn.pri { background:#3f7fe0; border-color:#3f7fe0; color:#fff; font-weight:600; }
+.btn.dng { color:#c0392b; }
+.card { background:#fff; border:1px solid #dde2e8; border-radius:5px; padding:14px 16px; margin-bottom:12px; }
+.card > h3 { margin:0 0 10px; font-size:13px; }
+.kpis { display:flex; gap:10px; margin-bottom:12px; }
+.kpi { flex:1; background:#fff; border:1px solid #dde2e8; border-radius:5px; padding:11px 13px; }
+.kpi u { display:block; text-decoration:none; font-size:9.5px; letter-spacing:.6px; color:#7b8794; text-transform:uppercase; }
+.kpi b { font-size:20px; font-weight:700; display:block; margin-top:3px; }
+.kpi small { color:#7b8794; font-size:10.5px; }
+.tabs { display:flex; gap:2px; border-bottom:1px solid #dde2e8; margin-bottom:12px; }
+.tabs span { padding:8px 13px; font-size:12px; color:#5c6773; border:1px solid transparent; border-bottom:none; }
+.tabs span.act { background:#fff; border-color:#dde2e8; border-radius:4px 4px 0 0; margin-bottom:-1px;
+                 color:#1c2530; font-weight:600; }
+.filters { display:flex; gap:8px; align-items:center; margin-bottom:12px; flex-wrap:wrap; }
+.sel, .inp { white-space:nowrap; display:inline-block; border:1px solid #ccd3da; background:#fff; border-radius:4px; padding:6px 10px; font-size:11.5px; color:#3a4756; }
+.inp.w { flex:1; min-width:180px; color:#9aa5b1; }
+table { width:100%; border-collapse:collapse; font-size:11.5px; }
+th { text-align:left; font-size:9.5px; letter-spacing:.5px; text-transform:uppercase; color:#7b8794;
+     padding:8px 8px; border-bottom:1px solid #e4e8ed; font-weight:700; }
+td { padding:10px 8px; border-bottom:1px solid #eef1f4; vertical-align:middle; }
+td.n { color:#6b7684; }
+.tag { display:inline-block; border-radius:10px; padding:2px 8px; font-size:10px; font-weight:600; }
+.g { background:#e6f5ec; color:#1e7a45; } .r { background:#fdeaea; color:#b53a3a; }
+.y { background:#fdf3e0; color:#9a6b12; } .b { background:#e9f0fd; color:#2f62b8; }
+.gr { background:#eef1f4; color:#5c6773; }
+a.lnk { color:#2f62b8; text-decoration:none; margin-right:8px; }
+a.lnk.d { color:#c0392b; }
+.hint { color:#7b8794; font-size:10.5px; }
+.row { display:flex; gap:12px; align-items:flex-start; }
+.col { flex:1; min-width:0; }
+.field { margin-bottom:11px; }
+.field label { display:block; font-size:11px; color:#4b5768; margin-bottom:4px; font-weight:600; }
+.field label i { color:#c0392b; font-style:normal; }
+.ctrl { border:1px solid #ccd3da; background:#fff; border-radius:4px; padding:8px 10px; font-size:11.5px; color:#9aa5b1; }
+.ctrl.f { color:#31404f; }
+.ctrl.ta { min-height:62px; }
+.steps { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
+.steps div { flex:1; border:1px solid #dde2e8; background:#fff; border-radius:4px; padding:8px 10px; font-size:11px; color:#7b8794; }
+.steps div.act { border-color:#3f7fe0; color:#1c2530; font-weight:600; box-shadow:inset 0 -2px 0 #3f7fe0; }
+.steps div.done { color:#1e7a45; }
+.opt { border:1px solid #ccd3da; border-radius:4px; padding:10px 12px; font-size:11.5px; margin-bottom:8px; background:#fff; }
+.opt.sel { border-color:#3f7fe0; background:#f5f9ff; }
+.opt b { display:block; font-size:12px; margin-bottom:2px; }
+.opt span { color:#6b7684; font-size:10.5px; }
+.chk { display:flex; align-items:flex-start; gap:7px; padding:6px 0; font-size:11.5px; }
+.box { display:inline-block; vertical-align:middle; width:13px; height:13px; border:1px solid #b6bfc9; border-radius:2px; flex:none; margin-top:1px; background:#fff; }
+.box.on { background:#3f7fe0; border-color:#3f7fe0; }
+.rad { display:inline-block; vertical-align:middle; width:13px; height:13px; border:1px solid #b6bfc9; border-radius:50%; flex:none; margin-top:1px; background:#fff; }
+.rad.on { border:4px solid #3f7fe0; }
+.aside { width:296px; flex:none; }
+.drop { border:2px dashed #c2ccd6; border-radius:6px; background:#fbfcfd; padding:22px; text-align:center; color:#6b7684; font-size:12px; }
+.drop b { display:block; font-size:13px; color:#31404f; margin-bottom:4px; }
+.note-in { background:#f5f9ff; border:1px solid #cfe0f8; border-radius:4px; padding:9px 11px; font-size:11px; color:#2f4b74; }
+.warn-in { background:#fdf6e8; border:1px solid #f0dcae; border-radius:4px; padding:9px 11px; font-size:11px; color:#7a5a12; }
+.bar { height:6px; background:#e6eaef; border-radius:3px; overflow:hidden; }
+.bar i { display:block; height:100%; background:#3f7fe0; }
+.qcard { border:1px solid #dde2e8; border-radius:5px; padding:11px 13px; margin-bottom:9px; background:#fff; }
+.qcard .qh { display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+.qcard .qh b { font-size:12px; }
+.qcard .qh .sp { margin-left:auto; }
+.pg { display:flex; justify-content:space-between; align-items:center; padding-top:10px; color:#6b7684; font-size:11px; }
+.pg b { border:1px solid #ccd3da; border-radius:3px; padding:3px 8px; margin-left:4px; font-weight:400; background:#fff; }
+.pg b.on { background:#3f7fe0; border-color:#3f7fe0; color:#fff; }
+
+/* notes + context */
+.notes { border-top:1px dashed #c8cfd6; margin-top:16px; padding-top:11px; font-size:11px; color:#4b5768; }
+.notes b { display:block; margin-bottom:5px; color:#2b3644; }
+.notes li { margin-bottom:3px; }
+.notes ul { margin:0; padding-left:16px; }
+.ctx { background:#fff; border:1px solid #c8cfd6; border-radius:5px; padding:14px 16px; margin-top:14px; font-size:11.5px; color:#31404f; }
+.ctx b { display:block; margin-bottom:6px; }
+.ctx ol { margin:0; padding-left:18px; } .ctx li { margin-bottom:3px; }
+.new { background:#eaf6ec; border:1px solid #bfe0c6; color:#1e7a45; border-radius:3px;
+       padding:1px 6px; font-size:10px; font-weight:700; }
+</style></head>
+<body><div class="page">
+<h1 class="wf">Wireframe: Карточка кампании рассылки</h1>
+<div class="meta">АСУОП v3.1 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.6, 4.2.8 ТЗ</div>
+<div class="screen-badge">Экран 11 из 11 · Блок «Инструкции (ИИ) и Тесты (ИИ)» — Карточка кампании рассылки</div>
+<div class="browser"><div class="chrome"><span class="dots"><span></span><span></span><span></span></span>
+<div class="urlbar"></div></div>
+<div class="app"><div class="sb"><div class="sb-logo"><i>АО</i>АСУОП</div><a href="#">Дашборд</a><div class="sb-cap">ПЕРСОНАЛ</div><a href="#">Оргструктура</a><a href="#">Сотрудники</a><a href="#">Заметки<span class="pill">3</span></a><div class="sb-cap">ОБУЧЕНИЕ</div><a href="#">Инструкции (ИИ)</a><a href="#">Тесты (ИИ)</a><a href="#">Реестры и аналитика</a><div class="sb-cap">КОММУНИКАЦИЯ</div><a href="#" class="act">Рассылки</a><a href="#">Уведомления<span class="pill">5</span></a><div class="sb-cap">ПРЕДПРИЯТИЕ</div><a href="#">Тариф и биллинг</a><a href="#">Документы</a><a href="#">Профиль предприятия</a><a href="#">Журнал операций</a><div class="sb-user"><i>ИИ</i><div><b>Иванова И. И.</b><s>Кадровик</s></div></div></div><div class="main">
+<div class="ph"><div><h2>Пожарная безопасность — ежегодная аттестация</h2>
+<p>Кампания №К-2026-084 · тест · запущена 03.08.2026 · <span class="tag g">Активна</span></p></div>
+<div class="sp"><a class="btn" href="#">← К реестру</a><a class="btn" href="#">⭳ Отчёт</a><a class="btn dng" href="#">Остановить кампанию</a></div></div>
+
+<div class="row">
+<div class="col">
+
+  <div class="card"><h3>Параметры кампании</h3>
+    <table>
+      <tr><td class="n" style="width:38%">Материал</td><td><b>Пожарная безопасность: цех №2</b>, инструкция в. 4.0 → тест (20 вопросов)</td></tr>
+      <tr><td class="n">Аудитория</td><td>Всё предприятие, исключая архивных и уволенных · <b>96 сотрудников</b></td></tr>
+      <tr><td class="n">Периодичность</td><td>Ежегодно · следующий запуск 03.08.2027</td></tr>
+      <tr><td class="n">Срок прохождения</td><td>до 20.08.2026 (17 дней с назначения)</td></tr>
+      <tr><td class="n">Каналы доставки</td><td>SMS-ссылка · push в PWA · email (для 41 сотрудника)</td></tr>
+      <tr><td class="n">Напоминания</td><td>за 3 и за 1 день до дедлайна; не открывшим — через 3 дня</td></tr>
+      <tr><td class="n">Порог прохождения</td><td>80 % · попыток: 2</td></tr>
+      <tr><td class="n">Создал</td><td>Иванова И. И. (Кадровик), 03.08.2026, 09:12</td></tr>
+    </table>
+  </div>
+
+  <div class="card"><h3>Ход выполнения</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="k">НАЗНАЧЕНО</div><div class="v">96</div></div>
+      <div class="kpi"><div class="k">ПРОШЛИ</div><div class="v">82</div></div>
+      <div class="kpi"><div class="k">НЕ ПРОШЛИ</div><div class="v">9</div></div>
+      <div class="kpi"><div class="k">ИГНОРИРУЮТ</div><div class="v">5</div></div>
+    </div>
+    <div class="bar"><span style="display:block;width:85%;height:6px;background:#3f7fe0;"></span></div>
+    <div class="hint">85 % сотрудников завершили прохождение · средний балл 76 %</div>
+  </div>
+
+  <div class="card"><h3>Сотрудники кампании</h3>
+    <div class="filters">
+      <div class="ctrl">Статус: все ▾</div>
+      <div class="ctrl">Подразделение ▾</div>
+      <div class="ctrl inp w">Поиск по ФИО или табельному номеру…</div>
+    </div>
+    <table>
+      <tr><th>Сотрудник</th><th>Табельный №</th><th>Подразделение</th><th>Попытка</th><th>Балл</th><th>Статус</th><th>Действия</th></tr>
+      <tr><td><b>Смирнов К. Л.</b></td><td class="n">001312</td><td class="n">Участок формовки</td><td class="n">1 из 2</td><td class="n">88 %</td><td><span class="tag g">Пройден</span></td><td><a class="lnk" href="#">Ответы</a></td></tr>
+      <tr><td><b>Волков Д. С.</b></td><td class="n">001473</td><td class="n">Цех №1, литьё</td><td class="n">2 из 2</td><td class="n">77 %</td><td><span class="tag r">Не пройден</span></td><td><a class="lnk" href="#">Ответы</a><a class="lnk" href="#">Попытка</a></td></tr>
+      <tr><td><b>Гущина Е. А.</b></td><td class="n">001655</td><td class="n">Цех №1, литьё</td><td class="n">—</td><td class="n">—</td><td><span class="tag y">Не приступал</span></td><td><a class="lnk" href="#">Напомнить</a><a class="lnk" href="#">Очно</a></td></tr>
+      <tr><td><b>Орлова Р. Н.</b></td><td class="n">001287</td><td class="n">Цех №1, литьё</td><td class="n">1 из 2</td><td class="n">—</td><td><span class="tag b">На проверке</span></td><td><a class="lnk" href="#">Проверить</a></td></tr>
+    </table>
+    <div class="pg"><span>Показано 1–4 из 96</span><span>1 · 2 · 3 →</span></div>
+  </div>
+
+</div>
+
+<div class="aside">
+  <div class="card"><h3>История запусков</h3>
+    <table>
+      <tr><td><b>03.08.2026</b><div class="n">текущий · 82 из 96</div></td></tr>
+      <tr><td><b>04.08.2025</b><div class="n">завершён · 91 из 94</div></td></tr>
+      <tr><td><b>05.08.2024</b><div class="n">завершён · 87 из 89</div></td></tr>
+    </table>
+    <div class="hint">Повторяющаяся кампания создаёт новый запуск с новым сроком; результаты прошлых запусков сохраняются (п. 4.2.6, 4.2.8).</div>
+  </div>
+
+  <div class="card"><h3>Требует внимания</h3>
+    <div class="warn-in">5 сотрудников не открыли ссылку более 3 дней. Доля игнорирующих в подразделении «Цех №1, литьё» — 22 % при пороге 30 %.</div>
+    <div class="note-in">7 открытых ответов ожидают проверки кадровиком (п. 4.2.5).</div>
+    <a class="btn" href="#" style="display:block;text-align:center;margin-top:8px;">Открыть реестр ответов</a>
+  </div>
+
+  <div class="card"><h3>Действия</h3>
+    <a class="btn" href="#" style="display:block;text-align:center;margin-bottom:6px;">Продлить срок прохождения</a>
+    <a class="btn" href="#" style="display:block;text-align:center;margin-bottom:6px;">Отправить напоминание повторно</a>
+    <a class="btn" href="#" style="display:block;text-align:center;margin-bottom:6px;">Зафиксировать очное ознакомление</a>
+    <a class="btn dng" href="#" style="display:block;text-align:center;">Остановить кампанию</a>
+    <div class="hint">Остановка прекращает отправку и напоминания; уже назначенные материалы остаются доступными сотрудникам до истечения срока.</div>
+  </div>
+</div>
+</div>
+
+</div></div></div>
+<div class="notes"><b>Примечания:</b><ul><li>Экран раскрывает кампанию из реестра (Д.10) и закрывает требование п. 4.2.6 об остановке и досрочном завершении кампании.</li><li>Показатели «назначено / прошли / не прошли / игнорируют» и средний балл — поля реестра тестирований (п. 4.2.8), здесь показаны в разрезе одной кампании.</li><li>История запусков относится к повторяющимся кампаниям (п. 4.2.6). В ТЗ не сказано, создаёт ли каждый повтор отдельную запись реестра или продолжает исходную кампанию — на макете принят первый вариант, требует подтверждения.</li><li>Поведение при остановке кампании (прекращать ли доступ к уже назначенным материалам) в ТЗ не описано; предложенный вариант приведён в подсказке и требует внесения в п. 4.2.6.</li><li>Действия «Продлить срок», «Отправить напоминание повторно», «Предоставить попытку» дублируют быстрые действия центра уведомлений (п. 4.2.9) и выполняются по тем же правилам.</li><li>Переход «Зафиксировать очное ознакомление» ведёт на экран Е.9 с предзаполненной кампанией (п. 4.2.7).</li><li>Блок «Требует внимания» использует порог эскалации и срок признания материала проигнорированным из настроек предприятия (п. 4.2.8).</li></ul></div>
+<div class="ctx"><b>Контекст из ТЗ (п. 4.2.6 «Система рассылок», п. 4.2.8, п. 4.2.5, п. 4.2.7):</b><ol><li>Возможность остановки и досрочного завершения кампании; периодичность повторяющихся рассылок (п. 4.2.6).</li><li>Реестр тестирований: назначено, прошли, не прошли, игнорируют, средний балл, срок прохождения (п. 4.2.8).</li><li>Управление повторными попытками и индивидуальное предоставление дополнительной попытки (п. 4.2.5).</li><li>Фиксация очного ознакомления кадровиком и закрытие назначения в кампании (п. 4.2.7).</li><li>Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.</li></ol></div>
+</div></body></html>

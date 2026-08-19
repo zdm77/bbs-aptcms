@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .bg-dimmed { position: relative; height: 900px; background: #f7f8fa; overflow: hidden; }
+  .bg-fake-sidebar { position: absolute; left: 0; top: 0; bottom: 0; width: 220px; background: #2b3446; }
+  .bg-fake-list { position: absolute; left: 260px; right: 40px; top: 40px; height: 600px; background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; }
+  .dim-overlay { position: absolute; inset: 0; background: rgba(20,24,34,0.5); }
+
+  .modal { position: absolute; top: 90px; left: 380px; width: 480px; background: #fff; border-radius: 8px; box-shadow: 0 14px 44px rgba(0,0,0,0.3); overflow: hidden; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid #e2e4e9; }
+  .modal-title-row { display: flex; align-items: center; gap: 12px; }
+  .note-icon { width: 32px; height: 32px; border-radius: 7px; background: #6a8fd8; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; flex-shrink: 0; }
+  .modal-title { font-size: 14.5px; font-weight: bold; color: #222; }
+  .modal-subtitle { font-size: 10.5px; color: #999; margin-top: 2px; }
+  .close-btn { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #ddd; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #888; }
+
+  .modal-body { padding: 20px 24px; }
+  .row { margin-bottom: 16px; }
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .req { color: #c25b5b; }
+  .opt-tag { color: #aaa; font-weight: normal; font-style: italic; }
+  .char-count { color: #bbb; font-weight: normal; }
+  .textarea-box {
+    width: 100%; min-height: 90px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa;
+    padding: 10px 12px; font-size: 11.5px; color: #444; line-height: 1.5;
+  }
+  .field-box { width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa; display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #aaa; }
+  .field-box.select::after { content: "▾"; margin-left: auto; color: #999; }
+  .field-box.filled { color: #333; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hint { font-size: 10px; color: #aaa; margin-top: 4px; }
+
+  .reminder-toggle-row {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .toggle { width: 34px; height: 18px; border-radius: 10px; background: #6a8fd8; position: relative; flex-shrink: 0; }
+  .toggle .knob { width: 14px; height: 14px; border-radius: 50%; background: #fff; position: absolute; top: 2px; right: 2px; }
+  .reminder-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; background: #f7f9fd; border: 1px dashed #b9c8ea; border-radius: 6px; }
+
+  .meta-info { font-size: 10px; color: #aaa; margin-top: 6px; }
+
+  .modal-footer { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px 22px 24px; border-top: 1px solid #f0f1f4; }
+  .btn-primary { padding: 10px 22px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px; font-size: 11.5px; font-weight: bold; color: #555; }
+  .btn-secondary { padding: 10px 18px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px; font-size: 11.5px; color: #777; }
+  .btn-delete-text { font-size: 10.5px; color: #c25b5b; font-weight: bold; }
+
+  .req-note { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; }
+  .legend { margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Форма создания/редактирования заметки</h1>
+  <div class="meta">АСУОП v2.8 · Роль: Кадровик · Веб-интерфейс, десктоп · Согласно п. 4.2.3.1 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 2 из 2 · Блок «Заметки и напоминания» — Создание/редактирование заметки (открывается из списка заметок)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="bg-dimmed">
+    <div class="bg-fake-sidebar"></div>
+    <div class="bg-fake-list"></div>
+    <div class="dim-overlay"></div>
+
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="note-icon">✎</div>
+          <div>
+            <div class="modal-title">Редактирование заметки</div>
+            <div class="modal-subtitle">Создано 30.07.2026 · Ивановой И. И.</div>
+          </div>
+        </div>
+        <div class="close-btn">✕</div>
+      </div>
+
+      <div class="modal-body">
+        <div class="row">
+          <span class="field-label">Текст заметки <span class="req">*</span><span class="char-count">148 / 2000</span></span>
+          <div class="textarea-box">Уточнить у Смирнова К. Л. по переводу в дневную смену с сентября — обсудить с мастером участка формовки.</div>
+        </div>
+
+        <div class="grid-2 row">
+          <div>
+            <span class="field-label">Привязка к сотруднику <span class="opt-tag">(необязательно)</span></span>
+            <div class="field-box select filled">Смирнов К. Л. ✕</div>
+          </div>
+          <div>
+            <span class="field-label">Привязка к подразделению <span class="opt-tag">(необязательно)</span></span>
+            <div class="field-box select">Не выбрано</div>
+          </div>
+        </div>
+
+        <div class="reminder-toggle-row">
+          <span class="field-label" style="margin-bottom:0;">Напоминание</span>
+          <div class="toggle"><div class="knob"></div></div>
+        </div>
+        <div class="reminder-fields">
+          <div>
+            <span class="field-label">Дата</span>
+            <div class="field-box filled">05.08.2026</div>
+          </div>
+          <div>
+            <span class="field-label">Время</span>
+            <div class="field-box filled">09:00</div>
+          </div>
+        </div>
+        <div class="hint">При наступлении даты и времени — push-уведомление в интерфейсе кадровика и, опционально, на email</div>
+
+        <div class="meta-info">Текущий статус: <b style="color:#c25b5b;">Просрочена</b> — дата напоминания уже наступила, заметка не отмечена выполненной</div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="btn-delete-text">🗑 Удалить заметку</span>
+        <div style="display:flex; gap:10px;">
+          <div class="btn-secondary">Отменить</div>
+          <div class="btn-primary">СОХРАНИТЬ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note" style="width:1246px; margin: 16px auto 0 auto;">
+  Примечания:<br>
+  • Поля — согласно п. 4.2.3.1: текст заметки (обязательно, до 2000 символов), привязка к сотруднику (опционально), привязка к подразделению (опционально), дата и время напоминания (опционально — если не задано, заметка остаётся без напоминания и не может получить статус «Просрочена»).<br>
+  • В режиме создания («+ Новая заметка») модалка не показывает блок «Создано… / Текущий статус» и кнопку «Удалить заметку» — они появляются только при редактировании существующей заметки.<br>
+  • Переключатель «Напоминание» скрывает/показывает поля даты и времени; при выключенном напоминании заметка сохраняется без даты (статус всегда «Активна» до отметки «Выполнена»).<br>
+  • Поле «Дата создания» заполняется автоматически и не редактируется (см. п. 4.2.3.1, поле «Дата создания»).<br>
+  • Оба поля привязки (сотрудник/подразделение) независимы и не исключают друг друга — заметка может быть привязана к обоим сразу, к одному, или вообще без привязки.<br>
+  • Заметки видны всем кадровикам предприятия (общий рабочий инструмент кадровой службы) — уточнено заказчиком. <b>Права доступа (уточнено):</b> эта форма редактирования открывается только для заметок, созданных текущим пользователем — редактировать и удалять может только автор заметки. Остальные кадровики видят заметку в списке, могут отметить её выполненной (кружок), но не имеют доступа к этой форме — значки ✎/🗑 для чужих заметок в списке заменены на индикатор «🔒 не автор» (см. wireframe 1 этого блока).
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3.1 «Подсистема «Заметки и напоминания кадровика»»):</b><br>
+  1) Поля: текст заметки (текст, до 2000 символов, обязательно); привязка к сотруднику (ссылка на карточку сотрудника, необязательно); привязка к подразделению (ссылка на подразделение, необязательно); дата и время напоминания (необязательно — если не задано, заметка без напоминания); дата создания (дата + время, автоматически); статус («Активна» / «Выполнена» / «Просрочена», автоматически).<br>
+  2) Функции: создание, редактирование, удаление заметок.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

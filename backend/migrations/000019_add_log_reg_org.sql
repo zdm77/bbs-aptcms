@@ -1,0 +1,1 @@
+ALTER TYPE auth.audit_action_type ADD VALUE 'enterprise_registered';

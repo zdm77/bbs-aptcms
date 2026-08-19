@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .app-layout { display: flex; min-height: 900px; }
+
+  .sidebar {
+    width: 220px; background: #2b3446; color: #fff; flex-shrink: 0;
+    display: flex; flex-direction: column; padding: 20px 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px;
+    border-bottom: 1px solid #3d4a63; margin-bottom: 14px;
+  }
+  .logo-box-nav {
+    width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff;
+  }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label {
+    font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 20px 6px 20px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    font-size: 12px; color: #b6bdd0; cursor: default;
+  }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge {
+    margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #545f78;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .topbar { margin-bottom: 6px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+
+  .tabs { display: flex; gap: 4px; margin: 18px 0 20px 0; border-bottom: 1.5px solid #e2e4e9; }
+  .tab {
+    padding: 10px 18px; font-size: 12px; color: #888; border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; cursor: default; white-space: nowrap;
+  }
+  .tab.active { color: #2b3446; font-weight: bold; border-bottom-color: #6a8fd8; }
+
+  .access-note {
+    display: flex; align-items: center; gap: 10px; background: #f5f8fd; border: 1px dashed #a9bdea;
+    border-radius: 6px; padding: 10px 16px; margin-bottom: 18px; font-size: 10.5px; color: #4a5a7a;
+  }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 20px 22px; margin-bottom: 16px;
+  }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 2px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 16px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #777; display: flex; align-items: center; gap: 6px;
+  }
+  .search-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 6px; width: 200px;
+  }
+  .btn-primary {
+    padding: 9px 16px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 11px; font-weight: bold; color: #555;
+  }
+  .btn-secondary {
+    padding: 9px 14px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 11px; color: #777;
+  }
+
+  table.reg { width: 100%; border-collapse: collapse; }
+  table.reg th {
+    text-align: left; font-size: 9.5px; color: #999; text-transform: uppercase; letter-spacing: 0.3px;
+    padding: 8px 10px; border-bottom: 1.5px solid #eee; white-space: nowrap;
+  }
+  table.reg td {
+    font-size: 10.5px; color: #555; padding: 12px 10px; border-bottom: 1px solid #f2f3f5; vertical-align: middle;
+  }
+
+  .user-cell { display: flex; align-items: center; gap: 10px; }
+  .user-avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #6a8fd8; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 10.5px; font-weight: bold; flex-shrink: 0;
+  }
+  .user-avatar.pending { background: #d5d8e0; color: #888; }
+  .user-name { font-weight: bold; color: #333; font-size: 11px; }
+  .user-email { font-size: 10px; color: #999; }
+
+  .role-badge {
+    font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 8px; display: inline-block; margin: 1px 3px 1px 0;
+  }
+  .role-badge.admin { background: #eef1fb; color: #3d5a99; }
+  .role-badge.hr { background: #eaf3ec; color: #4a8f5c; }
+  .role-badge.manager { background: #fdf3e3; color: #b3792f; }
+  .dept-tag { font-size: 9.5px; color: #999; margin-top: 3px; }
+
+  .status-pill {
+    font-size: 9px; font-weight: bold; padding: 4px 9px; border-radius: 10px; display: inline-flex;
+    align-items: center; gap: 4px;
+  }
+  .status-pill.active { background: #eaf3ec; color: #4a8f5c; }
+  .status-pill.pending { background: #eef1fb; color: #6a8fd8; }
+  .status-pill.blocked { background: #fbeceb; color: #c25b5b; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .tfa-badge { font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 8px; }
+  .tfa-badge.on { background: #eaf3ec; color: #4a8f5c; }
+  .tfa-badge.off { background: #f2f3f5; color: #999; }
+
+  .row-actions { display: flex; gap: 12px; }
+  .action-link { font-size: 10.5px; color: #6a8fd8; font-weight: bold; }
+  .action-link.danger { color: #c25b5b; }
+  .action-link.muted { color: #aaa; }
+
+  .you-tag { font-size: 9px; color: #aaa; font-style: italic; margin-left: 6px; }
+
+  .invite-panel {
+    border: 1.5px dashed #a9bdea; background: #f7f9fd; border-radius: 6px; padding: 18px 20px; margin-bottom: 16px;
+  }
+  .invite-title { font-size: 12px; font-weight: bold; color: #3d5a99; margin-bottom: 14px; }
+  .grid-3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; align-items: end; }
+  .field-label { font-size: 10px; color: #6a7fa8; margin-bottom: 5px; display: block; }
+  .field-box {
+    width: 100%; height: 34px; border: 1.5px solid #bbb; border-radius: 4px; background: #fff;
+    display: flex; align-items: center; padding: 0 10px; font-size: 11px; color: #888;
+  }
+  .role-checks { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
+  .role-check { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: #555; }
+  .checkbox { width: 14px; height: 14px; border: 1.5px solid #aaa; border-radius: 3px; background: #fff; }
+  .radio { width: 14px; height: 14px; border: 1.5px solid #aaa; border-radius: 50%; background: #fff; }
+  .radio.checked { border: 4px solid #6a8fd8; background: #fff; }
+  .checkbox.checked { background: #6a8fd8; border-color: #6a8fd8; }
+  .btn-invite {
+    padding: 9px 20px; background: #6a8fd8; color: #fff; border-radius: 4px; font-size: 11px; font-weight: bold;
+  }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Управление правами кадровиков (назначение ролей)</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 3.1 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Профиль предприятия (вкладка «Пользователи и роли»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="app-layout">
+
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-box-nav">АО</div>
+        <span>АСУОП</span>
+      </div>
+
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item active"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+
+      <div class="sidebar-user">
+        <div class="avatar">ИИ</div>
+        <div>
+          <div class="name">Иванова И. И.</div>
+          <div class="role">Администратор предприятия</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <div class="topbar">
+        <div class="page-title">Профиль предприятия</div>
+        <div class="page-sub">Управление учётными записями и правами доступа сотрудников кадровой службы — ООО «Компания»</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab">Общие данные</div>
+        <div class="tab">Банковские реквизиты</div>
+        <div class="tab">Настройки профиля</div>
+        <div class="tab active">Пользователи и роли</div>
+      </div>
+
+      <div class="access-note">
+        🔒 Раздел доступен только роли «Администратор предприятия» — согласно матрице прав (п. 3.1), «Назначение прав кадровикам» относится к правам Администратора; у роли «Кадровик» доступа к этому разделу нет.
+      </div>
+
+      <div class="invite-panel">
+        <div class="invite-title">+ Пригласить пользователя</div>
+        <div class="grid-3">
+          <div>
+            <span class="field-label">Email для приглашения</span>
+            <div class="field-box">name@company.ru</div>
+          </div>
+          <div>
+            <span class="field-label">Подразделение <span style="font-style:italic;color:#aaa;">(если роль «Руководитель»)</span></span>
+            <div class="field-box">Не выбрано ▾</div>
+          </div>
+          <div>
+            <span class="field-label">&nbsp;</span>
+            <div class="btn-invite" style="text-align:center;">ОТПРАВИТЬ ПРИГЛАШЕНИЕ</div>
+          </div>
+        </div>
+        <div class="role-checks">
+          <span style="font-size:10px;color:#6a7fa8;">Роль <span class="req" style="color:#c25b5b;">*</span> (одна из трёх):</span>
+          <div class="role-check"><div class="radio"></div> Администратор предприятия</div>
+          <div class="role-check"><div class="radio checked"></div> Кадровик</div>
+          <div class="role-check"><div class="radio"></div> Руководитель подразделения</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <div class="filter-box">🎭 Роль ▾</div>
+            <div class="filter-box">● Статус ▾</div>
+            <div class="search-box">🔍 ФИО, email…</div>
+          </div>
+          <div class="btn-secondary">⭳ Экспорт списка</div>
+        </div>
+
+        <table class="reg">
+          <tr>
+            <th>Пользователь</th>
+            <th>Роль</th>
+            <th>2FA</th>
+            <th>Статус</th>
+            <th>Последний вход</th>
+            <th>Действия</th>
+          </tr>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar">ИИ</div>
+                <div>
+                  <div class="user-name">Иванова И. И. <span class="you-tag">(это вы)</span></div>
+                  <div class="user-email">ivanova@company.ru</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="role-badge admin">Администратор предприятия</span>
+            </td>
+            <td><span class="tfa-badge on">Вкл</span></td>
+            <td><span class="status-pill active"><span class="status-dot"></span>Активен</span></td>
+            <td>Сегодня, 09:14</td>
+            <td>
+              <div class="row-actions">
+                <span class="action-link muted">Изменить роль</span>
+                <span class="action-link muted">Заблокировать</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar">ПП</div>
+                <div>
+                  <div class="user-name">Петров П. П.</div>
+                  <div class="user-email">petrov@company.ru</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="role-badge hr">Кадровик</span>
+            </td>
+            <td><span class="tfa-badge off">Выкл</span></td>
+            <td><span class="status-pill active"><span class="status-dot"></span>Активен</span></td>
+            <td>Вчера, 17:32</td>
+            <td>
+              <div class="row-actions">
+                <span class="action-link">Изменить роль</span>
+                <span class="action-link danger">Заблокировать</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar">СВ</div>
+                <div>
+                  <div class="user-name">Сидорова В. А.</div>
+                  <div class="user-email">sidorova@company.ru</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="role-badge manager">Руководитель подразделения</span>
+              <div class="dept-tag">Цех №2, сборка</div>
+            </td>
+            <td><span class="tfa-badge off">Выкл</span></td>
+            <td><span class="status-pill active"><span class="status-dot"></span>Активен</span></td>
+            <td>3 дня назад</td>
+            <td>
+              <div class="row-actions">
+                <span class="action-link">Изменить роль</span>
+                <span class="action-link danger">Заблокировать</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar pending">?</div>
+                <div>
+                  <div class="user-name">—</div>
+                  <div class="user-email">novikov@company.ru</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="role-badge hr">Кадровик</span>
+            </td>
+            <td><span class="tfa-badge off">—</span></td>
+            <td><span class="status-pill pending"><span class="status-dot"></span>Приглашение отправлено</span></td>
+            <td>—</td>
+            <td>
+              <div class="row-actions">
+                <span class="action-link">Отправить повторно</span>
+                <span class="action-link danger">Отменить</span>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="user-cell">
+                <div class="user-avatar" style="background:#c7ccd6;">КМ</div>
+                <div>
+                  <div class="user-name" style="color:#999;">Козлов М. Р.</div>
+                  <div class="user-email">kozlov@company.ru</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="role-badge hr" style="opacity:0.5;">Кадровик</span>
+            </td>
+            <td><span class="tfa-badge off">Выкл</span></td>
+            <td><span class="status-pill blocked"><span class="status-dot"></span>Заблокирован</span></td>
+            <td>28.05.2026</td>
+            <td>
+              <div class="row-actions">
+                <span class="action-link">Разблокировать</span>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Прямое требование ТЗ (п. 3.1, матрица прав): у роли «Администратор предприятия» — «Назначение прав кадровикам». Функция реализована как управление учётными записями с ролями «Администратор предприятия» / «Кадровик» / «Руководитель подразделения».<br>
+        • <b>Учётной записи назначается одна роль</b> (п. 4.2.1: «при приглашении назначается роль… роль может быть изменена позднее»), поэтому выбор — единственный, а не набор чекбоксов. Отдельная роль «Администратор + Кадровик» не нужна: по матрице п. 3.1 Администратор предприятия обладает всеми правами роли «Кадровик».<br>
+        • Роль «Руководитель подразделения» требует выбора конкретного подразделения (связь с подсистемой «Оргструктура», см. п. 4.2.2) — при выборе роли без указания подразделения поле подсвечивается как обязательное.<br>
+        • Столбец «2FA» отражает состояние опциональной двухфакторной аутентификации по конкретной учётной записи (см. п. 4.6) — только для справки; включение/выключение 2FA выполняется самим пользователем в его личных настройках, а не администратором.<br>
+        • <b>Гранулярные права внутри роли «Кадровик»</b> (например, «может создавать тесты, но не может делать рассылки») <b>в ТЗ не описаны</b> — права зафиксированы только на уровне ролей целиком (см. матрицу п. 3.1). Показанный экран назначает роли целиком, без детализации прав внутри роли; это стоит подтвердить с заказчиком, если требуется более тонкая настройка.<br>
+        • Действие «Заблокировать» скрыто для собственной учётной записи (администратор не может заблокировать сам себя) — в таблице показано как приглушённая (неактивная) ссылка в первой строке.<br>
+        • Статус «Приглашение отправлено» — пользователь ещё не завершил регистрацию (не задал пароль/не подтвердил email); удаление на этом этапе называется «Отменить», а не «Заблокировать».
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 3.1 «Категории пользователей и матрица прав доступа»):</b><br>
+  1) Права роли «Администратор предприятия» включают: регистрацию и настройку профиля предприятия, управление банковскими реквизитами и биллингом, <b>назначение прав кадровикам</b>, просмотр реестра документов и оплат.<br>
+  2) Роль «Кадровик»: операционное управление обучением и персоналом (оргструктура, инструкции и тесты через ИИ, рассылки, аналитика); правом назначать роли другим пользователям не обладает.<br>
+  3) Роль «Администратор предприятия» включает все права роли «Кадровик» (п. 3.1), поэтому на малых предприятиях достаточно одной учётной записи с ролью администратора.<br>
+  4) Роль «Руководитель подразделения» — опциональная, привязана к конкретному подразделению; аутентификация — тот же веб-вход по логину/паролю, что и у Кадровика/Администратора, с ограничением доступа данными своего подразделения (уточнение внесено в ТЗ v2.1–2.2).<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

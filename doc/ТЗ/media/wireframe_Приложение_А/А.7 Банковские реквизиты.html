@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .app-layout { display: flex; min-height: 900px; }
+
+  /* Sidebar (той же структуры, что и в других экранах — для согласованности) */
+  .sidebar {
+    width: 220px; background: #2b3446; color: #fff; flex-shrink: 0;
+    display: flex; flex-direction: column; padding: 20px 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px;
+    border-bottom: 1px solid #3d4a63; margin-bottom: 14px;
+  }
+  .logo-box-nav {
+    width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff;
+  }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label {
+    font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 20px 6px 20px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    font-size: 12px; color: #b6bdd0; cursor: default;
+  }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge {
+    margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #545f78;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+
+  /* Main content */
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .topbar { margin-bottom: 6px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin: 18px 0 20px 0; border-bottom: 1.5px solid #e2e4e9; }
+  .tab {
+    padding: 10px 18px; font-size: 12px; color: #888; border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; cursor: default;
+  }
+  .tab.active { color: #2b3446; font-weight: bold; border-bottom-color: #6a8fd8; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 22px 26px; margin-bottom: 16px;
+  }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 2px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 20px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 20px; }
+  .row { margin-bottom: 18px; }
+
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 5px; display: flex; gap: 4px; align-items: center; }
+  .req { color: #c25b5b; }
+  .opt-tag { color: #aaa; font-weight: normal; font-style: italic; }
+  .field-box {
+    width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa;
+    display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #444;
+  }
+  .hint { font-size: 10px; color: #aaa; margin-top: 4px; }
+
+  .divider-label {
+    font-size: 11px; font-weight: bold; color: #555; margin: 26px 0 14px 0;
+    padding-bottom: 6px; border-bottom: 1px solid #eee;
+  }
+  .divider-label:first-child { margin-top: 0; }
+
+  /* Auto-verification states (как в wireframe шага 2 регистрации) */
+  .info-box {
+    background: #f7f9fd; border: 1px dashed #b9c8ea; border-radius: 4px;
+    padding: 12px 14px; font-size: 10.5px; color: #6a7fa8; margin-bottom: 22px; line-height: 1.6;
+  }
+  .field-box.lookup { position: relative; padding-right: 34px; }
+  .field-icon {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: #999;
+  }
+  .field-box.readonly-filled {
+    background: #f2f6fc; border-style: dashed; border-color: #b9c8ea; color: #4a5a7a;
+  }
+  .lock-icon { margin-left: 6px; font-size: 9px; color: #9db3e0; }
+  .verify-msg { font-size: 10px; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+  .verify-msg.ok { color: #4a8f5c; }
+  .verify-summary {
+    display: flex; align-items: center; gap: 10px; margin-top: 22px;
+    padding: 12px 16px; border-radius: 4px; font-size: 11.5px;
+    background: #f0f7f2; border: 1px solid #bfe0c8; color: #3c7a4b;
+  }
+  .verify-summary .check-circle {
+    width: 20px; height: 20px; border-radius: 50%; background: #4a8f5c; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  }
+
+  .btn-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px; }
+  .btn-primary {
+    padding: 11px 28px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 12px; font-weight: bold; color: #555; letter-spacing: 0.3px;
+  }
+  .btn-secondary {
+    padding: 11px 22px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 12px; color: #888;
+  }
+
+  /* History of changes */
+  .history-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+  .history-filter { display: flex; gap: 8px; }
+  .filter-box {
+    height: 30px; padding: 0 10px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 10.5px; color: #777; display: flex; align-items: center; gap: 5px;
+  }
+  .link-export { font-size: 10.5px; color: #6a8fd8; font-weight: bold; }
+
+  .timeline { margin-top: 12px; }
+  .history-row {
+    display: grid; grid-template-columns: 150px 26px 1fr; gap: 0 14px;
+    padding-bottom: 4px;
+  }
+  .history-time { font-size: 10px; color: #999; padding-top: 2px; }
+  .history-time .date { color: #555; font-weight: bold; font-size: 10.5px; display: block; }
+  .history-rail { display: flex; flex-direction: column; align-items: center; }
+  .history-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #6a8fd8; margin-top: 4px; flex-shrink: 0;
+  }
+  .history-dot.system { background: #9db3e0; }
+  .history-line { width: 1.5px; flex: 1; background: #e5e9f2; margin-top: 2px; }
+  .history-content { padding-bottom: 22px; }
+  .history-user { font-size: 11px; font-weight: bold; color: #444; }
+  .history-user .badge {
+    font-size: 9px; font-weight: normal; color: #6a8fd8; background: #eef1fb;
+    padding: 1px 7px; border-radius: 8px; margin-left: 6px;
+  }
+  .history-desc { font-size: 10.5px; color: #666; margin-top: 4px; line-height: 1.5; }
+  .diff-box {
+    margin-top: 8px; font-size: 10px; background: #fafbfc; border: 1px solid #eef0f3; border-radius: 4px;
+    padding: 8px 12px; display: inline-block;
+  }
+  .diff-old { color: #c25b5b; text-decoration: line-through; }
+  .diff-new { color: #4a8f5c; font-weight: bold; }
+  .diff-arrow { color: #bbb; margin: 0 6px; }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Банковские реквизиты (форма + история изменений)</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.1, 4.2.12 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Профиль предприятия (вкладка «Банковские реквизиты»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-box-nav">АО</div>
+        <span>АСУОП</span>
+      </div>
+
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item active"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+
+      <div class="sidebar-user">
+        <div class="avatar">ИИ</div>
+        <div>
+          <div class="name">Иванова И. И.</div>
+          <div class="role">Администратор предприятия</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <div class="topbar">
+        <div class="page-title">Профиль предприятия</div>
+        <div class="page-sub">Реквизиты, логотип, часовой пояс, язык и шаблоны уведомлений — ООО «Компания»</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab">Общие данные</div>
+        <div class="tab active">Банковские реквизиты</div>
+        <div class="tab">Настройки профиля</div>
+        <div class="tab">Пользователи и роли</div>
+      </div>
+
+      <!-- FORM -->
+      <div class="panel">
+        <div class="panel-title">Реквизиты для выставления счетов</div>
+        <div class="panel-sub">Используются для автоматического формирования счетов на оплату (см. п. 4.2.1, 4.2.11)</div>
+
+        <div class="info-box">
+          ℹ Реквизиты проверяются автоматически: банк — по справочнику БИК ЦБ РФ, получатель платежа — по ЕГРЮЛ/ЕГРИП (ФНС) на основе ИНН (см. п. 4.2.12). Проверка обязательна перед сохранением. Каждое сохранённое изменение фиксируется в истории ниже.
+        </div>
+
+        <div class="grid-2 row">
+          <div>
+            <span class="field-label">БИК <span class="req">*</span></span>
+            <div class="field-box lookup">044525225<span class="field-icon">🔍</span></div>
+            <div class="verify-msg ok">✓ Найден в справочнике ЦБ РФ — банк действующий</div>
+          </div>
+          <div>
+            <span class="field-label">Наименование банка <span class="req">*</span></span>
+            <div class="field-box readonly-filled">ПАО «Банк»<span class="lock-icon">🔒 автозаполнено</span></div>
+            <div class="hint">Заполняется автоматически по БИК</div>
+          </div>
+        </div>
+
+        <div class="grid-2 row">
+          <div>
+            <span class="field-label">Корреспондентский счёт <span class="req">*</span></span>
+            <div class="field-box readonly-filled">30101810400000000225<span class="lock-icon">🔒 автозаполнено</span></div>
+            <div class="hint">Заполняется автоматически по БИК</div>
+          </div>
+          <div>
+            <span class="field-label">Расчётный счёт <span class="req">*</span></span>
+            <div class="field-box">40702810900000012345</div>
+            <div class="hint">20 цифр · проверяется контрольным разрядом относительно БИК</div>
+          </div>
+        </div>
+
+        <div class="divider-label">Получатель платежа</div>
+        <div class="grid-3 row">
+          <div>
+            <span class="field-label">ИНН получателя <span class="req">*</span></span>
+            <div class="field-box readonly-filled">7712345678<span class="lock-icon">🔒 из общих данных</span></div>
+            <div class="verify-msg ok">✓ Проверено по ЕГРЮЛ — организация действующая</div>
+          </div>
+          <div>
+            <span class="field-label">Наименование получателя <span class="req">*</span></span>
+            <div class="field-box readonly-filled">ООО «Компания»<span class="lock-icon">🔒 автозаполнено</span></div>
+            <div class="hint">Заполняется автоматически по данным ЕГРЮЛ</div>
+          </div>
+          <div>
+            <span class="field-label">КПП получателя <span class="opt-tag">(необязательно)</span></span>
+            <div class="field-box">771201001</div>
+            <div class="hint">Можно изменить (для обособленных подразделений)</div>
+          </div>
+        </div>
+
+        <div class="verify-summary">
+          <div class="check-circle">✓</div>
+          <span>Все реквизиты успешно проверены и подтверждены</span>
+        </div>
+
+        <div class="btn-row">
+          <div class="btn-secondary">Отменить</div>
+          <div class="btn-primary">СОХРАНИТЬ ИЗМЕНЕНИЯ</div>
+        </div>
+      </div>
+
+      <!-- HISTORY OF CHANGES -->
+      <div class="panel">
+        <div class="history-toolbar">
+          <div>
+            <div class="panel-title">История изменений</div>
+            <div class="panel-sub" style="margin-bottom:0;">Все изменения банковских реквизитов, с указанием пользователя и времени (см. п. 4.2.1 ТЗ)</div>
+          </div>
+          <div class="history-filter">
+            <div class="filter-box">📅 За всё время ▾</div>
+            <div class="filter-box">👤 Все пользователи ▾</div>
+            <span class="link-export">⭳ Экспорт в CSV</span>
+          </div>
+        </div>
+
+        <div class="timeline">
+
+          <div class="history-row">
+            <div class="history-time"><span class="date">27.07.2026</span>14:32</div>
+            <div class="history-rail"><div class="history-dot"></div><div class="history-line"></div></div>
+            <div class="history-content">
+              <div class="history-user">Иванова И. И. <span class="badge">Администратор предприятия</span></div>
+              <div class="history-desc">Изменён расчётный счёт</div>
+              <div class="diff-box">
+                <span class="diff-old">40702810900000011111</span>
+                <span class="diff-arrow">→</span>
+                <span class="diff-new">40702810900000012345</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="history-row">
+            <div class="history-time"><span class="date">27.07.2026</span>14:32</div>
+            <div class="history-rail"><div class="history-dot system"></div><div class="history-line"></div></div>
+            <div class="history-content">
+              <div class="history-user">Система <span class="badge">автопроверка</span></div>
+              <div class="history-desc">Реквизиты подтверждены: БИК найден в справочнике ЦБ РФ, ИНН получателя — по ЕГРЮЛ</div>
+            </div>
+          </div>
+
+          <div class="history-row">
+            <div class="history-time"><span class="date">03.03.2026</span>10:07</div>
+            <div class="history-rail"><div class="history-dot"></div><div class="history-line"></div></div>
+            <div class="history-content">
+              <div class="history-user">Петров П. П. <span class="badge">Администратор предприятия</span></div>
+              <div class="history-desc">Изменён БИК и наименование банка (смена обслуживающего банка)</div>
+              <div class="diff-box">
+                <span class="diff-old">ПАО «Старбанк», БИК 044525111</span>
+                <span class="diff-arrow">→</span>
+                <span class="diff-new">ПАО «Банк», БИК 044525225</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="history-row">
+            <div class="history-time"><span class="date">14.11.2025</span>16:48</div>
+            <div class="history-rail"><div class="history-dot"></div></div>
+            <div class="history-content">
+              <div class="history-user">Иванова И. И. <span class="badge">Администратор предприятия</span></div>
+              <div class="history-desc">Первичное заполнение реквизитов при регистрации предприятия</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Проверка реквизитов обязательна и выполняется автоматически (см. wireframe «Регистрация предприятия», шаг 2): БИК — по справочнику ЦБ РФ, ИНН получателя — по ЕГРЮЛ/ЕГРИП (см. п. 4.2.12).<br>
+        • Кнопка «Сохранить изменения» неактивна, пока проверка не пройдена успешно по всем полям.<br>
+        • Каждое сохранение создаёт запись в истории изменений: дата, время, пользователь (ФИО и роль) или отметка «Система» для автоматических проверок, изменённые поля со значениями «было → стало».<br>
+        • История изменений доступна только для просмотра (без возможности отредактировать задним числом) и может быть выгружена в CSV.<br>
+        • Первая запись истории создаётся автоматически при регистрации предприятия (см. wireframe «Регистрация предприятия», шаг 2).
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.1 «Личный кабинет предприятия» → Банковские реквизиты):</b><br>
+  1) Обязательные поля: наименование банка, БИК (9 цифр), корр. счёт (20 цифр), расчётный счёт (20 цифр), наименование получателя, ИНН получателя. Необязательное поле: КПП получателя.<br>
+  2) <b>Возможность редактирования реквизитов с сохранением истории изменений</b> — прямое требование ТЗ; используется для автоформирования счетов на оплату.<br>
+  3) Проверка реквизитов обязательна и выполняется автоматически: банк — по справочнику БИК ЦБ РФ (с автозаполнением наименования банка и корр. счёта), получатель — по ЕГРЮЛ/ЕГРИП на основе ИНН (см. п. 4.2.12 «Интеграции и API»).<br>
+  4) Логирование операций — общий принцип системы (см. п. 4.2.13 «Управление жизненным циклом данных»: все операции чтения, изменения и удаления данных логируются с указанием пользователя и времени); история реквизитов — прикладная реализация этого принципа для конкретного раздела.<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

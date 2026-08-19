@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  /* Dimmed background (реестр документов, приглушённый) */
+  .bg-dimmed {
+    position: relative; height: 860px; background: #f7f8fa; overflow: hidden;
+  }
+  .bg-fake-sidebar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 220px; background: #2b3446;
+  }
+  .bg-fake-table {
+    position: absolute; left: 260px; right: 40px; top: 40px; height: 600px;
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px;
+  }
+  .dim-overlay {
+    position: absolute; inset: 0; background: rgba(20, 24, 34, 0.45);
+  }
+
+  /* MODAL */
+  .modal {
+    position: absolute; top: 40px; left: 300px; right: 40px; bottom: 40px;
+    background: #fff; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.25);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid #e2e4e9; flex-shrink: 0;
+  }
+  .modal-title-row { display: flex; align-items: center; gap: 12px; }
+  .doc-type-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px;
+    border-radius: 6px; font-size: 11px; color: #fff; background: #6a8fd8; flex-shrink: 0; font-weight: bold;
+  }
+  .modal-title { font-size: 15px; font-weight: bold; color: #222; }
+  .modal-subtitle { font-size: 10.5px; color: #999; margin-top: 2px; }
+  .close-btn {
+    width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #ddd; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; color: #888;
+  }
+
+  .modal-body { display: flex; flex: 1; overflow: hidden; }
+
+  /* PDF viewer */
+  .pdf-pane { flex: 1; background: #6b7280; display: flex; flex-direction: column; }
+  .pdf-toolbar {
+    height: 42px; background: #3d4452; display: flex; align-items: center; justify-content: center;
+    gap: 14px; flex-shrink: 0; color: #cfd3db; font-size: 11px;
+  }
+  .pdf-tool-btn {
+    width: 26px; height: 26px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+    color: #cfd3db; font-size: 12px; border: 1px solid #545c6c;
+  }
+  .pdf-page-indicator { font-size: 11px; color: #e4e6ea; padding: 0 6px; }
+  .pdf-canvas-wrap { flex: 1; display: flex; align-items: center; justify-content: center; overflow: auto; padding: 24px; }
+  .pdf-page {
+    width: 460px; height: 640px; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+    padding: 40px 36px; font-size: 9px; color: #999; position: relative;
+  }
+  .pdf-page .ph-header { font-size: 12px; font-weight: bold; color: #444; margin-bottom: 4px; }
+  .pdf-page .ph-sub { font-size: 9px; color: #aaa; margin-bottom: 22px; }
+  .pdf-line { height: 6px; background: #eee; border-radius: 2px; margin-bottom: 8px; }
+  .pdf-line.short { width: 60%; }
+  .pdf-table-ph { margin-top: 16px; border: 1px solid #eee; }
+  .pdf-table-row { display: flex; border-bottom: 1px solid #f2f2f2; padding: 6px 0; font-size: 8px; }
+  .pdf-table-row div { flex: 1; padding: 0 6px; }
+  .pdf-stamp {
+    position: absolute; bottom: 40px; right: 36px; width: 90px; height: 90px; border-radius: 50%;
+    border: 2px solid #d9736c; opacity: 0.35; color: #d9736c; display: flex; align-items: center;
+    justify-content: center; font-size: 8px; font-weight: bold; text-align: center; transform: rotate(-12deg);
+  }
+
+  /* Metadata panel */
+  .meta-pane { width: 340px; border-left: 1px solid #e2e4e9; overflow-y: auto; padding: 20px 22px; flex-shrink: 0; }
+  .meta-section-title {
+    font-size: 10.5px; font-weight: bold; color: #999; text-transform: uppercase; letter-spacing: 0.4px;
+    margin: 18px 0 10px 0;
+  }
+  .meta-section-title:first-child { margin-top: 0; }
+  .meta-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; font-size: 11px; }
+  .meta-key { color: #999; }
+  .meta-val { color: #333; font-weight: 600; text-align: right; max-width: 190px; }
+
+  .status-pill {
+    font-size: 9px; font-weight: bold; padding: 4px 9px; border-radius: 10px; display: inline-flex;
+    align-items: center; gap: 4px;
+  }
+  .status-pill.paid { background: #eaf3ec; color: #4a8f5c; }
+  .status-pill.unpaid { background: #fbeceb; color: #c25b5b; }
+  .status-pill.partial { background: #fdf3e3; color: #b3792f; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .status-change-row { display: flex; gap: 6px; margin-top: 10px; }
+  .status-btn {
+    flex: 1; text-align: center; padding: 7px 4px; border-radius: 4px; font-size: 9.5px; font-weight: bold;
+    border: 1.5px solid #ddd; color: #888;
+  }
+  .status-btn.current { border-color: #4a8f5c; color: #4a8f5c; background: #f2f8f3; }
+
+  .comment-box {
+    width: 100%; min-height: 52px; border: 1.5px solid #ddd; border-radius: 4px; padding: 8px 10px;
+    font-size: 10.5px; color: #555; background: #fafbfc; font-family: inherit;
+  }
+
+  .related-chip {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 10px;
+    border: 1px solid #eef0f3; border-radius: 4px; margin-bottom: 6px; font-size: 10.5px; color: #555;
+  }
+  .related-chip .r-icon { margin-right: 6px; }
+  .related-chip .r-link { color: #6a8fd8; font-weight: bold; font-size: 10px; }
+
+  .audit-item { font-size: 10px; color: #888; margin-bottom: 8px; padding-left: 12px; position: relative; line-height: 1.5; }
+  .audit-item::before { content: "•"; position: absolute; left: 0; color: #c7ccd6; }
+  .audit-item b { color: #555; }
+
+  .meta-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; }
+  .btn-primary {
+    padding: 10px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 11px; font-weight: bold; color: #555; text-align: center;
+  }
+  .btn-secondary {
+    padding: 10px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 11px; color: #666; text-align: center;
+  }
+  .btn-danger-text { font-size: 10.5px; color: #c25b5b; text-align: center; margin-top: 4px; }
+
+  .auto-tag {
+    font-size: 9px; color: #6a8fd8; background: #eef1fb; padding: 2px 7px; border-radius: 6px; font-weight: bold;
+  }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Карточка документа / просмотр PDF</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.11, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Модальная карточка документа (открывается из «Реестр документов»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="bg-dimmed">
+    <div class="bg-fake-sidebar"></div>
+    <div class="bg-fake-table"></div>
+    <div class="dim-overlay"></div>
+
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="doc-type-icon">Сч</div>
+          <div>
+            <div class="modal-title">Счёт на оплату № 0142</div>
+            <div class="modal-subtitle">Продление тарифа «Стандарт», Q3 · выставлен 21.07.2026</div>
+          </div>
+        </div>
+        <div class="close-btn">✕</div>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- PDF VIEWER -->
+        <div class="pdf-pane">
+          <div class="pdf-toolbar">
+            <div class="pdf-tool-btn">−</div>
+            <span>100%</span>
+            <div class="pdf-tool-btn">+</div>
+            <span style="width:1px;height:16px;background:#545c6c;"></span>
+            <div class="pdf-tool-btn">‹</div>
+            <span class="pdf-page-indicator">Стр. 1 из 1</span>
+            <div class="pdf-tool-btn">›</div>
+            <span style="width:1px;height:16px;background:#545c6c;"></span>
+            <div class="pdf-tool-btn">⟳</div>
+            <div class="pdf-tool-btn">⎙</div>
+          </div>
+          <div class="pdf-canvas-wrap">
+            <div class="pdf-page">
+              <div class="ph-header">ООО «Смартсистемс»</div>
+              <div class="ph-sub">Счёт на оплату № 0142 от 21.07.2026</div>
+              <div class="pdf-line" style="width:80%"></div>
+              <div class="pdf-line short"></div>
+              <div class="pdf-line" style="width:70%"></div>
+
+              <div class="pdf-table-ph">
+                <div class="pdf-table-row"><div>№</div><div>Наименование</div><div>Кол-во</div><div>Сумма</div></div>
+                <div class="pdf-table-row"><div>1</div><div>Тариф «Стандарт», продление (квартал)</div><div>1</div><div>9 900 ₽</div></div>
+              </div>
+
+              <div class="pdf-line" style="width:40%; margin-top:20px;"></div>
+              <div class="pdf-line" style="width:30%"></div>
+
+              <div class="pdf-stamp">ОПЛАЧЕНО<br>22.07.2026</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- METADATA PANEL -->
+        <div class="meta-pane">
+
+          <div class="meta-section-title">Реквизиты документа</div>
+          <div class="meta-row"><span class="meta-key">Тип документа</span><span class="meta-val">Счёт на оплату</span></div>
+          <div class="meta-row"><span class="meta-key">Номер</span><span class="meta-val">№ 0142 <span class="auto-tag">авто</span></span></div>
+          <div class="meta-row"><span class="meta-key">Дата выставления</span><span class="meta-val">21.07.2026</span></div>
+          <div class="meta-row"><span class="meta-key">Сумма</span><span class="meta-val">9 900 ₽</span></div>
+          <div class="meta-row"><span class="meta-key">Дата оплаты</span><span class="meta-val">22.07.2026</span></div>
+
+          <div class="meta-section-title">Статус оплаты</div>
+          <span class="status-pill paid"><span class="status-dot"></span>Оплачено</span>
+          <div class="status-change-row">
+            <div class="status-btn">Не опл.</div>
+            <div class="status-btn">Частично</div>
+            <div class="status-btn current">Оплачено</div>
+          </div>
+
+          <div class="meta-section-title">Комментарий</div>
+          <div class="comment-box">Продление тарифа «Стандарт», Q3. Оплата поступила день в день.</div>
+
+          <div class="meta-section-title">Связанные документы</div>
+          <div class="related-chip">
+            <span><span class="r-icon">🧾</span>УПД № 0142-У</span>
+            <span class="r-link">Открыть →</span>
+          </div>
+          <div class="related-chip">
+            <span><span class="r-icon">📑</span>Договор № Д-2025-014</span>
+            <span class="r-link">Открыть →</span>
+          </div>
+
+          <div class="meta-section-title">История документа</div>
+          <div class="audit-item"><b>Система</b> — документ сформирован автоматически, 21.07.2026 09:02</div>
+          <div class="audit-item"><b>Система</b> — статус изменён: Не оплачено → Оплачено, 22.07.2026 14:15 (по данным поступления оплаты)</div>
+          <div class="audit-item"><b>Иванова И. И.</b> — добавлен комментарий, 22.07.2026 14:20</div>
+
+          <div class="meta-actions">
+            <div class="btn-primary">⭳ СКАЧАТЬ PDF</div>
+            <div class="btn-secondary">🖶 Печать</div>
+            <div class="btn-danger-text">Документ сформирован автоматически — удаление недоступно</div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note" style="width:1246px; margin: 16px auto 0 auto;">
+  Примечания:<br>
+  • Карточка открывается по клику на строку реестра документов (см. wireframe «Реестр документов») как модальное окно поверх затемнённого фона.<br>
+  • PDF-просмотрщик — встроенный, со стандартными элементами управления (масштаб, постраничная навигация, поворот, печать); скачивание доступно всегда, печать — через системный диалог браузера. Требование к встроенному просмотрщику PDF прямо зафиксировано для PWA сотрудника (п. 4.3); для веб-кабинета кадровика/администратора распространено по аналогии для единообразия UX.<br>
+  • Изменение статуса оплаты вручную (кнопки «Не оплачено» / «Частично» / «Оплачено») с указанием даты оплаты — требование п. 4.2.11; каждое изменение фиксируется в истории документа.<br>
+  • «Связанные документы» — связи счёт → УПД → акт и договор → дополнительное соглашение с переходом между документами (п. 4.2.11).<br>
+  • «История документа» — реализация принципа логирования операций из п. 4.2.13 применительно к конкретному документу (кто и когда сформировал, изменил статус, оставил комментарий).<br>
+  • Документы, сформированные автоматически системой (счета на продление), недоступны для удаления; вручную загруженные документы (договор, акт, доп. соглашение) — доступны для замены файла и удаления (кнопки на макете не показаны, но подразумеваются для этого типа документов).
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.11 «Финансовый модуль (биллинг)»; п. 4.3 «Требования к интерфейсу»):</b><br>
+  1) Поля документа: тип, номер (автоматически/вручную), дата выставления, сумма, статус оплаты («Оплачено» / «Не оплачено» / «Частично оплачено»), дата оплаты, файл документа (PDF, с возможностью скачивания), комментарий.<br>
+  2) Встроенный просмотрщик PDF и изображений — прямое требование к интерфейсу сотрудника (PWA, см. п. 4.3); на этом макете аналогичный просмотрщик используется в веб-кабинете администратора для документов биллинга.<br>
+  3) Документы формируются автоматически системой (счета на продление тарифа, на основе тарифного плана и банковских реквизитов, см. п. 4.2.11) либо загружаются вручную разработчиком ПО (договор, доп. соглашения, акты).<br>
+  4) Логирование операций — общий принцип системы (см. п. 4.2.13): все операции чтения, изменения и удаления данных логируются с указанием пользователя и времени.<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля; содержимое PDF на макете — условный плейсхолдер.
+</div>
+
+</body>
+</html>

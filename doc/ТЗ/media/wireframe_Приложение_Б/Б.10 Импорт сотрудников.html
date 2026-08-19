@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+  .app-layout { display: flex; min-height: 860px; }
+  .sidebar { width: 220px; background: #2b3446; color: #fff; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 0; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px; border-bottom: 1px solid #3d4a63; margin-bottom: 14px; }
+  .logo-box-nav { width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label { font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 20px 6px 20px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 12px; color: #b6bdd0; }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge { margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold; padding: 1px 6px; border-radius: 8px; }
+  .sidebar-user { margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #545f78; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0; }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; margin-bottom: 18px; }
+
+  .stepper { display: flex; align-items: center; margin-bottom: 26px; }
+  .step { display: flex; align-items: center; flex-direction: column; width: 160px; text-align: center; }
+  .step-circle { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid #999; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #777; background: #fff; margin-bottom: 6px; }
+  .step.active .step-circle { border-color: #6a8fd8; color: #fff; background: #6a8fd8; }
+  .step.done .step-circle { border-color: #9db3e0; color: #fff; background: #9db3e0; }
+  .step-label { font-size: 10px; color: #888; }
+  .step.active .step-label { color: #444; font-weight: bold; }
+  .step-line { flex: 1; height: 1.5px; background: #ccc; margin: 0 -4px; margin-bottom: 20px; }
+  .step-line.done { background: #9db3e0; }
+
+  .panel { background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 22px 26px; margin-bottom: 16px; }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 4px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 18px; }
+
+  .file-badge { display: flex; align-items: center; justify-content: space-between; background: #f2f5fc; border: 1px solid #b9c8ea; border-radius: 5px; padding: 10px 14px; margin-bottom: 18px; font-size: 11px; color: #3d5a99; }
+  .file-badge .replace-link { color: #6a8fd8; font-weight: bold; }
+  .template-link { font-size: 10.5px; color: #6a8fd8; font-weight: bold; }
+
+  .preview-summary { display: flex; gap: 14px; margin-bottom: 16px; }
+  .sum-card { flex: 1; background: #f7f8fa; border-radius: 6px; padding: 12px 14px; text-align: center; }
+  .sum-num { font-size: 20px; font-weight: bold; color: #2b3446; }
+  .sum-num.ok { color: #4a8f5c; }
+  .sum-num.warn { color: #c25b5b; }
+  .sum-label { font-size: 9.5px; color: #999; margin-top: 4px; }
+
+  table.prev { width: 100%; border-collapse: collapse; }
+  table.prev th { text-align: left; font-size: 9.5px; color: #999; text-transform: uppercase; padding: 6px 10px; border-bottom: 1.5px solid #eee; white-space: nowrap; }
+  table.prev td { font-size: 10.5px; color: #555; padding: 8px 10px; border-bottom: 1px solid #f2f3f5; }
+  tr.error-row td { background: #fdf3f3; color: #b3554f; }
+  tr.dup-row td { background: #fdf7ea; color: #8a6a2f; }
+  .err-icon { color: #c25b5b; margin-right: 4px; }
+  .warn-icon-inline { color: #b3792f; margin-right: 4px; }
+  .ok-icon { color: #4a8f5c; margin-right: 4px; }
+  .fix-select { height: 26px; padding: 0 6px; border: 1.5px solid #ccc; border-radius: 4px; background: #fff; font-size: 10px; color: #555; }
+
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+  .btn-primary { padding: 11px 26px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px; font-size: 12px; font-weight: bold; color: #555; }
+  .btn-secondary { padding: 11px 20px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px; font-size: 12px; color: #777; }
+
+  .req-note { margin-top: 8px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; }
+  .legend { margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Импорт сотрудников из CSV/Excel</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 10 из 10 · Блок «Оргструктура и персонал» — Импорт сотрудников</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="logo-box-nav">АО</div><span>АСУОП</span></div>
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item active"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+      <div class="sidebar-user"><div class="avatar">ИИ</div><div><div class="name">Иванова И. И.</div><div class="role">Кадровик</div></div></div>
+    </div>
+
+    <div class="main">
+      <div class="page-title">Импорт сотрудников</div>
+      <div class="page-sub">Массовая загрузка карточек сотрудников из файла CSV или Excel</div>
+
+      <div class="stepper">
+        <div class="step done"><div class="step-circle">✓</div><div class="step-label">Загрузка файла</div></div>
+        <div class="step-line done"></div>
+        <div class="step done"><div class="step-circle">✓</div><div class="step-label">Сопоставление колонок</div></div>
+        <div class="step-line done"></div>
+        <div class="step active"><div class="step-circle">3</div><div class="step-label">Предпросмотр и импорт</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="file-badge">
+          <span>📎 <b>sotrudniki_iyul_2026.xlsx</b> — 24 строки, загружен 30.07.2026 10:02</span>
+          <span class="replace-link">Заменить файл</span>
+        </div>
+
+        <div class="panel-title">Предпросмотр результата</div>
+        <div class="panel-sub">Колонки сопоставлены с полями карточки сотрудника (ФИО, табельный номер, должность, подразделение, дата приёма, телефон — обязательны; email — опционально). До 1 000 строк в файле (п. 4.2.3)</div>
+
+        <div class="preview-summary">
+          <div class="sum-card"><div class="sum-num">24</div><div class="sum-label">Строк в файле</div></div>
+          <div class="sum-card"><div class="sum-num ok">20</div><div class="sum-label">Готово к импорту</div></div>
+          <div class="sum-card"><div class="sum-num warn">3</div><div class="sum-label">С ошибками</div></div>
+          <div class="sum-card"><div class="sum-num" style="color:#b3792f;">1</div><div class="sum-label">Обновление по табельному №</div></div>
+        </div>
+
+        <table class="prev">
+          <tr><th>№</th><th>ФИО</th><th>Табельный №</th><th>Должность</th><th>Подразделение</th><th>Дата приёма</th><th>Телефон</th><th>Статус</th></tr>
+          <tr><td>1</td><td>Егоров А. В.</td><td><span style="font-family:monospace;">002101</span></td><td>Слесарь</td><td>Цех №2, сборка</td><td>03.07.2026</td><td>+7 900 555-10-01</td><td><span class="ok-icon">✓</span>Готово</td></tr>
+          <tr><td>2</td><td>Фомина Е. С.</td><td><span style="font-family:monospace;">002102</span></td><td>Кладовщик</td><td>Склад и логистика</td><td>05.07.2026</td><td>+7 900 555-10-02</td><td><span class="ok-icon">✓</span>Готово</td></tr>
+          <tr class="error-row">
+            <td>7</td><td>Дмитриев О. П.</td><td><span style="font-family:monospace;">002107</span></td><td>Оператор</td><td>Цех №5 (не найдено)</td><td>08.07.2026</td><td>+7 900 555-10-07</td>
+            <td><span class="err-icon">⚠</span>Подразделение не найдено — <span class="fix-select">Выбрать ▾</span></td>
+          </tr>
+          <tr class="error-row">
+            <td>14</td><td>Кузьмина И. Р.</td><td><span style="font-family:monospace;">002114</span></td><td>Контролёр</td><td>Цех №1, литьё</td><td>—</td><td>+7 900 555-10-14</td>
+            <td><span class="err-icon">⚠</span>Не указана дата приёма</td>
+          </tr>
+          <tr class="dup-row">
+            <td>19</td><td>Смирнов К. Л.</td><td><span style="font-family:monospace;">001312</span></td><td>Формовщик</td><td>Участок формовки</td><td>14.02.2023</td><td>+7 900 123-45-01</td>
+            <td><span class="warn-icon-inline">⚠</span>Табельный № уже существует — карточка будет обновлена — <span class="fix-select">Обновить ▾</span></td>
+          </tr>
+        </table>
+
+        <div class="btn-row" style="margin-top:16px;">
+          <div class="btn-secondary">← Назад к сопоставлению</div>
+          <div class="btn-primary">ИМПОРТИРОВАТЬ 20 ИЗ 24 →</div>
+        </div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Функция — прямое требование ТЗ п. 4.2.3: «массовый импорт сотрудников (CSV/Excel)»; обязательные колонки — ФИО, табельный номер, должность, подразделение, дата приёма, контактный телефон; опциональная — email.<br>
+        • Шаг 2 «Сопоставление колонок» — аналогичен экрану импорта оргструктуры (см. wireframe «Импорт оргструктуры»), на этом экране показан уже пройденным.<br>
+        • Проверка дублей выполняется по табельному номеру и телефону, дополнительно проверяется существование указанного подразделения (п. 4.2.3). Повторный импорт обновляет ранее загруженные карточки по табельному номеру.<br>
+        • Для строк с ошибкой «подразделение не найдено» предложен быстрый выбор существующего подразделения прямо в таблице предпросмотра, без повторной загрузки файла.<br>
+        • После нажатия «Импортировать» — возврат на экран «Список сотрудников» (см. wireframe 6) с уведомлением об успешном добавлении карточек и обновлённым реестром.<br>
+        • Фотография, должностная инструкция и скан трудового договора через массовый импорт не загружаются (не текстовые поля) — прикрепляются вручную в карточке сотрудника после импорта.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3 «Подсистема «Управление персоналом»»):</b><br>
+  1) Функции: «массовый импорт сотрудников (CSV / Excel)»; привязка к подразделению.<br>
+  2) Обязательные поля карточки сотрудника, участвующие в импорте: ФИО, должность, подразделение, дата приёма, контактный телефон; email — необязательно.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

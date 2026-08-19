@@ -1,0 +1,31 @@
+# === .gitignore для backend (Go) ===  
+  
+# Скомпилированные бинарники  
+*.exe  
+*.exe~  
+*.dll  
+*.so  
+*.dylib  
+*.test  
+*.out  
+  
+# Артефакты сборки Go  
+bin/  
+build/  
+dist/  
+  
+# Кэш и временные файлы Go  
+*.prof  
+vendor/  
+  
+# Локальные конфигурации и секреты  
+.env  
+.env.local  
+config.local.yaml  
+config.local.yml  
+  
+# Базы данных и данные  
+*.db  
+*.sqlite  
+*.sqlite3  
+data/ 

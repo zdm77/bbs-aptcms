@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .app-layout { display: flex; min-height: 900px; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px; background: #2b3446; color: #fff; flex-shrink: 0;
+    display: flex; flex-direction: column; padding: 20px 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px;
+    border-bottom: 1px solid #3d4a63; margin-bottom: 14px;
+  }
+  .logo-box {
+    width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff;
+  }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label {
+    font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 20px 6px 20px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    font-size: 12px; color: #b6bdd0; cursor: default;
+  }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge {
+    margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #545f78;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+
+  /* Main content */
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; overflow: hidden; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px;
+  }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .filter-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #777; display: flex; align-items: center; gap: 6px;
+  }
+  .btn-export {
+    height: 32px; padding: 0 14px; border: 1.5px solid #999; border-radius: 4px;
+    background: #eee; font-size: 11px; font-weight: bold; color: #555; display: flex; align-items: center; gap: 6px;
+  }
+  .icon-btn {
+    width: 32px; height: 32px; border: 1.5px solid #ddd; border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; color: #777; position: relative;
+  }
+  .icon-btn .dot-alert {
+    position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%;
+    background: #d9736c; border: 1.5px solid #fff;
+  }
+
+  /* Trial banner */
+  .trial-banner {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f5f8fd; border: 1px dashed #a9bdea; border-radius: 6px;
+    padding: 10px 16px; margin-bottom: 18px; font-size: 11px; color: #4a5a7a;
+  }
+  .trial-banner b { color: #3d5a99; }
+  .trial-banner .btn-upgrade {
+    padding: 6px 14px; background: #6a8fd8; color: #fff; border-radius: 4px; font-size: 10.5px; font-weight: bold;
+  }
+
+  /* KPI cards */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 22px; }
+  .kpi-card {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 14px 16px;
+  }
+  .kpi-label { font-size: 10px; color: #999; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .kpi-value { font-size: 22px; font-weight: bold; color: #2b3446; margin-bottom: 4px; }
+  .kpi-delta { font-size: 10px; }
+  .kpi-delta.up { color: #4a8f5c; }
+  .kpi-delta.down { color: #c25b5b; }
+  .kpi-delta.neutral { color: #999; }
+
+  /* Content grid: charts + side panels */
+  .content-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 16px 18px;
+  }
+  .panel-title { font-size: 12.5px; font-weight: bold; color: #444; margin-bottom: 4px; }
+  .panel-sub { font-size: 10px; color: #999; margin-bottom: 16px; }
+
+  /* Bar chart placeholder */
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 0 4px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .bar { width: 100%; background: #a9bdea; border-radius: 3px 3px 0 0; }
+  .bar.secondary { background: #dfe6f7; }
+  .bar-label { font-size: 9px; color: #999; }
+  .chart-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 10px; color: #777; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 5px; }
+
+  /* Donut placeholder */
+  .donut-wrap { display: flex; align-items: center; gap: 18px; }
+  .donut {
+    width: 100px; height: 100px; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(#6a8fd8 0% 72%, #e5e9f2 72% 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .donut-inner {
+    width: 68px; height: 68px; border-radius: 50%; background: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; color: #2b3446;
+  }
+  .donut-legend-item { font-size: 10.5px; color: #666; margin-bottom: 8px; display: flex; align-items: center; }
+
+  /* Ranking list */
+  .rank-list { display: flex; flex-direction: column; gap: 10px; }
+  .rank-row { display: flex; align-items: center; gap: 10px; }
+  .rank-name { font-size: 10.5px; color: #555; width: 130px; flex-shrink: 0; }
+  .rank-bar-track { flex: 1; height: 8px; background: #eef0f4; border-radius: 4px; overflow: hidden; }
+  .rank-bar-fill { height: 100%; background: #6a8fd8; border-radius: 4px; }
+  .rank-bar-fill.warn { background: #d9a05b; }
+  .rank-bar-fill.danger { background: #d9736c; }
+  .rank-val { font-size: 10px; color: #888; width: 34px; text-align: right; flex-shrink: 0; }
+
+  /* Alerts panel */
+  .alert-item {
+    display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f1f4;
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-icon {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; color: #fff;
+  }
+  .alert-icon.warn { background: #d9a05b; }
+  .alert-icon.danger { background: #d9736c; }
+  .alert-icon.escalate { background: #8a6fd8; }
+  .alert-text { font-size: 10.5px; color: #555; line-height: 1.5; }
+  .alert-time { font-size: 9px; color: #aaa; margin-top: 2px; }
+
+  /* Table */
+  .table-wrap { background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 16px 18px; }
+  .table-head-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .link-all { font-size: 10.5px; color: #6a8fd8; font-weight: bold; }
+  table.reg { width: 100%; border-collapse: collapse; }
+  table.reg th {
+    text-align: left; font-size: 9.5px; color: #999; text-transform: uppercase; letter-spacing: 0.3px;
+    padding: 6px 10px; border-bottom: 1.5px solid #eee;
+  }
+  table.reg td {
+    font-size: 10.5px; color: #555; padding: 10px; border-bottom: 1px solid #f2f3f5;
+  }
+  .status-pill {
+    font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 10px; display: inline-block;
+  }
+  .status-pill.active { background: #eaf3ec; color: #4a8f5c; }
+  .status-pill.overdue { background: #fbeceb; color: #c25b5b; }
+  .status-pill.progress { background: #eef1fb; color: #6a8fd8; }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Дашборд (главный экран с ключевыми метриками)</h1>
+  <div class="meta">АСУОП v2.7 · Роли: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.8, 4.3 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Главная страница личного кабинета предприятия (после входа)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-box">АО</div>
+        <span>АСУОП</span>
+      </div>
+
+      <div class="nav-item active"><span class="ic">▦</span> Дашборд</div>
+
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+
+      <div class="sidebar-user">
+        <div class="avatar">ИИ</div>
+        <div>
+          <div class="name">Иванова И. И.</div>
+          <div class="role">Кадровик</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+      <div class="topbar">
+        <div>
+          <div class="page-title">Дашборд</div>
+          <div class="page-sub">Сводка по обучению и аттестации персонала — ООО «Компания»</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="filter-box">📅 За 30 дней ▾</div>
+          <div class="filter-box">🏢 Все подразделения ▾</div>
+          <div class="btn-export">⭳ Экспорт в PDF</div>
+          <div class="icon-btn">🔔<span class="dot-alert"></span></div>
+        </div>
+      </div>
+
+      <div class="trial-banner">
+        <span>Пробный тариф: используется <b>4 из 5</b> сотрудников — приближение к лимиту.</span>
+        <div class="btn-upgrade">ПЕРЕЙТИ НА ПЛАТНЫЙ ТАРИФ</div>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Всего сотрудников</div>
+          <div class="kpi-value">128</div>
+          <div class="kpi-delta up">▲ +6 за 30 дней</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Охват обучением</div>
+          <div class="kpi-value">86%</div>
+          <div class="kpi-delta up">▲ +4 п.п.</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Средний балл</div>
+          <div class="kpi-value">78%</div>
+          <div class="kpi-delta neutral">≈ без изменений</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Не прошли / просрочили</div>
+          <div class="kpi-value">14</div>
+          <div class="kpi-delta down">▲ +3 к прошлому периоду</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Открытых эскалаций</div>
+          <div class="kpi-value">2</div>
+          <div class="kpi-delta down">Порог игнорирования &gt;30%</div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-title">Динамика прохождения тестов</div>
+          <div class="panel-sub">Назначено vs пройдено, по неделям</div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar" style="height:70px"></div><div class="bar secondary" style="height:52px"></div><div class="bar-label">Нед. 1</div></div>
+            <div class="bar-col"><div class="bar" style="height:88px"></div><div class="bar secondary" style="height:60px"></div><div class="bar-label">Нед. 2</div></div>
+            <div class="bar-col"><div class="bar" style="height:64px"></div><div class="bar secondary" style="height:48px"></div><div class="bar-label">Нед. 3</div></div>
+            <div class="bar-col"><div class="bar" style="height:110px"></div><div class="bar secondary" style="height:96px"></div><div class="bar-label">Нед. 4</div></div>
+            <div class="bar-col"><div class="bar" style="height:96px"></div><div class="bar secondary" style="height:90px"></div><div class="bar-label">Нед. 5</div></div>
+          </div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#a9bdea"></span>Назначено</span>
+            <span><span class="legend-dot" style="background:#dfe6f7"></span>Пройдено</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Охват обучением</div>
+          <div class="panel-sub">Доля сотрудников, прошедших назначенные тесты</div>
+          <div class="donut-wrap">
+            <div class="donut"><div class="donut-inner">72%</div></div>
+            <div>
+              <div class="donut-legend-item"><span class="legend-dot" style="background:#6a8fd8"></span>Пройдено — 72%</div>
+              <div class="donut-legend-item"><span class="legend-dot" style="background:#e5e9f2"></span>Не пройдено / в процессе — 28%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RANKING + ALERTS ROW -->
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-title">Подразделения по доле игнорирования</div>
+          <div class="panel-sub">Подсветка подразделений, близких к порогу эскалации (30%)</div>
+          <div class="rank-list">
+            <div class="rank-row">
+              <div class="rank-name">Цех №2, сборка</div>
+              <div class="rank-bar-track"><div class="rank-bar-fill danger" style="width:38%"></div></div>
+              <div class="rank-val">38%</div>
+            </div>
+            <div class="rank-row">
+              <div class="rank-name">Склад и логистика</div>
+              <div class="rank-bar-track"><div class="rank-bar-fill warn" style="width:27%"></div></div>
+              <div class="rank-val">27%</div>
+            </div>
+            <div class="rank-row">
+              <div class="rank-name">Цех №1, литьё</div>
+              <div class="rank-bar-track"><div class="rank-bar-fill" style="width:14%"></div></div>
+              <div class="rank-val">14%</div>
+            </div>
+            <div class="rank-row">
+              <div class="rank-name">Административный отдел</div>
+              <div class="rank-bar-track"><div class="rank-bar-fill" style="width:5%"></div></div>
+              <div class="rank-val">5%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Сигнализация и эскалации</div>
+          <div class="panel-sub">Последние события</div>
+          <div class="alert-item">
+            <div class="alert-icon escalate">⚑</div>
+            <div>
+              <div class="alert-text">Эскалация руководителю: подразделение «Цех №2, сборка» — 38% игнорируют материал (порог 30%)</div>
+              <div class="alert-time">2 часа назад</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon danger">!</div>
+            <div>
+              <div class="alert-text">Сотрудник Петров П. П. не прошёл тест «ТБ на высоте» в установленный срок</div>
+              <div class="alert-time">Вчера, 16:40</div>
+            </div>
+          </div>
+          <div class="alert-item">
+            <div class="alert-icon warn">⏱</div>
+            <div>
+              <div class="alert-text">7 сотрудников не открыли ссылку на инструктаж «Пожарная безопасность»</div>
+              <div class="alert-time">Вчера, 09:15</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTRY TABLE -->
+      <div class="table-wrap">
+        <div class="table-head-row">
+          <div class="panel-title" style="margin-bottom:0;">Реестр тестирований — последние назначения</div>
+          <span class="link-all">Смотреть все →</span>
+        </div>
+        <table class="reg">
+          <tr>
+            <th>Название теста</th><th>Срок</th><th>Назначено</th><th>Прошли</th><th>Ср. балл</th><th>Статус</th>
+          </tr>
+          <tr>
+            <td>Инструктаж по ТБ на высоте</td><td>28.07.2026</td><td>24</td><td>19</td><td>81%</td><td><span class="status-pill overdue">Есть просрочки</span></td>
+          </tr>
+          <tr>
+            <td>Пожарная безопасность (цех 2)</td><td>30.07.2026</td><td>16</td><td>9</td><td>74%</td><td><span class="status-pill progress">В процессе</span></td>
+          </tr>
+          <tr>
+            <td>Работа с погрузчиком</td><td>02.08.2026</td><td>12</td><td>12</td><td>92%</td><td><span class="status-pill active">Завершено</span></td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • KPI-плитки и виджеты — иллюстративные данные для макета, реальные значения формируются из реестра тестирований (см. п. 4.2.8).<br>
+        • Фильтры «За период» и «Подразделение» применяются ко всем виджетам дашборда одновременно.<br>
+        • Кнопка «Экспорт в PDF» формирует офлайн-версию текущего состояния дашборда (см. п. 4.2.8 «Экспорт отчётов»).<br>
+        • Баннер пробного тарифа отображается только при подключённом тарифе Free/Trial и приближении/превышении лимита сотрудников (см. п. 4.2.1).<br>
+        • Панель «Сигнализация и эскалации» отражает события по п. 4.2.8 «Сигнализация и эскалация»: игнорирование, просрочка дедлайна, эскалация руководителю подразделения при превышении настраиваемого порога (по умолчанию 30%).<br>
+        • Состав левой навигации отражает подсистемы из п. 4.1.2; пункты «Тариф и биллинг» и «Документы» относятся к роли Администратора предприятия — при входе только с ролью Кадровика этот раздел скрывается (см. матрицу прав, п. 3.1).
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.3 «Требования к интерфейсу» → Кадровый специалист; п. 4.2.8 «Аналитический модуль»):</b><br>
+  1) Требования к экрану: <b>«Дашборд с ключевыми метриками на главном экране»</b>, левая боковая панель навигации по разделам, адаптивный дизайн (десктоп + планшет), русскоязычный интерфейс.<br>
+  2) Метрики дашборда опираются на реестр тестирований (название, срок, назначено/прошли/не прошли/игнорируют, средний балл) и функции ранжирования (сортировка по результатам, подсветка проблемных вопросов и сотрудников с недостаточными ответами).<br>
+  3) Сигнализация и эскалация: автоматическая отметка игнорирующих и просрочивших, уведомление кадровику, эскалация руководителю подразделения при превышении порога игнорирования (по умолчанию 30%), визуализация статусов на дашборде.<br>
+  4) Экспорт: выгрузка реестров в Excel/PDF, выгрузка дашборда в PDF для офлайн-отчётности.<br>
+  5) Роли: экран общий для «Кадровика» и «Администратора предприятия» (на малых предприятиях — одна учётная запись, см. п. 3.1); часть виджетов и пунктов навигации зависит от роли.<br>
+  6) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля; графики — условные плейсхолдеры.
+</div>
+
+</body>
+</html>

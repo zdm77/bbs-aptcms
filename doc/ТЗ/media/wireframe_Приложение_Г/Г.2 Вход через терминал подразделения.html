@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #fff; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #222; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; }
+
+  .terminal-badge {
+    margin: 0 22px 18px 22px; padding: 8px 12px; background: #fdf3e3; border: 1px dashed #e3c48a; border-radius: 8px;
+    font-size: 10.5px; color: #8a6a2f; text-align: center; line-height: 1.5;
+  }
+
+  .app-content { flex: 1; padding: 0 22px 20px 22px; display: flex; flex-direction: column; }
+  .app-logo-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+  .logo-box { width: 26px; height: 26px; border-radius: 6px; background: #6a8fd8; color: #fff; font-size: 10px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
+  .app-name { font-size: 12px; font-weight: bold; color: #333; }
+
+  .screen-title { font-size: 18px; font-weight: bold; color: #222; margin-bottom: 6px; }
+  .screen-sub { font-size: 11.5px; color: #888; line-height: 1.5; margin-bottom: 24px; }
+
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 6px; display: block; }
+  .field-box { width: 100%; height: 44px; border: 1.5px solid #ccc; border-radius: 8px; background: #fafafa; display: flex; align-items: center; padding: 0 14px; font-size: 13px; color: #333; margin-bottom: 18px; }
+
+  .btn-primary { width: 100%; height: 46px; background: #6a8fd8; color: #fff; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; margin-bottom: 14px; }
+  .helper-text { font-size: 10.5px; color: #999; text-align: center; line-height: 1.6; }
+  .link-text { color: #6a8fd8; font-weight: bold; }
+
+  .who-box { background: #f2f5fc; border-radius: 8px; padding: 12px 14px; margin-bottom: 22px; display: flex; align-items: center; gap: 10px; }
+  .who-avatar { width: 32px; height: 32px; border-radius: 50%; background: #6a8fd8; color: #fff; font-size: 11px; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .who-name { font-size: 11.5px; font-weight: bold; color: #333; }
+  .who-dept { font-size: 10px; color: #888; }
+
+  .info-note { margin-top: auto; padding-top: 16px; border-top: 1px solid #f0f1f4; font-size: 10px; color: #aaa; text-align: center; line-height: 1.6; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA — вход через терминал подразделения</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник (без личного телефона) · PWA / общий терминал · Согласно п. 4.2.7 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 2 из 7 · Блок «PWA сотрудника» — Альтернативная аутентификация (терминал подразделения)</div>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="notch"></div>
+    <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+
+    <div class="terminal-badge">🖥 Режим общего терминала — участок формовки</div>
+
+    <div class="app-content">
+      <div class="app-logo-row"><div class="logo-box">АО</div><div class="app-name">АСУОП</div></div>
+
+      <div class="screen-title">Вход по табельному номеру</div>
+      <div class="screen-sub">Для сотрудников без личного мобильного телефона — код выдаётся кадровиком</div>
+
+      <span class="field-label">Табельный номер</span>
+      <div class="field-box">00147</div>
+
+      <span class="field-label">Код от кадровика</span>
+      <div class="field-box">••••</div>
+
+      <div class="who-box">
+        <div class="who-avatar">КМ</div>
+        <div>
+          <div class="who-name">Козлов М. Р.</div>
+          <div class="who-dept">Участок формовки · формовщик</div>
+        </div>
+      </div>
+
+      <div class="btn-primary">ВОЙТИ</div>
+
+      <div class="info-note">После завершения работы обязательно нажмите «Выйти», чтобы следующий сотрудник не увидел ваши материалы</div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Реализует альтернативную аутентификацию из п. 4.2.7: «допускается прохождение теста с общего терминала подразделения при условии ввода табельного номера и дополнительного кода, выданного кадровиком».<br>
+  • По вводу табельного номера система показывает найденного сотрудника (ФИО, подразделение, должность) — для визуальной проверки перед вводом кода, чтобы избежать ошибочного входа не под тем сотрудником.<br>
+  • Код от кадровика формируется системой по его запросу, состоит из 6 цифр, действует 24 часа и может быть использован однократно; факт выдачи и использования фиксируется в журнале (п. 4.2.7, 4.2.13). Выдача кода выполняется на экране очного ознакомления (wireframe Е.9).<br>
+  • Плашка «Режим общего терминала» и напоминание «обязательно нажмите Выйти» — не описаны в ТЗ дословно, добавлены как необходимое предположение: терминал общий для всего подразделения, значит после каждого сотрудника обязателен явный выход, иначе следующий сотрудник увидит чужие данные.<br>
+  • Второй указанный в ТЗ вариант альтернативной аутентификации — «кадровик может провести очное ознакомление и зафиксировать факт прохождения инструктажа/теста вручную через административный интерфейс» — это не экран PWA, а действие кадровика в веб-кабинете (административная фиксация без участия сотрудника); отдельный wireframe для него не создан в текущем наборе.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.7 «Альтернативная аутентификация»):</b><br>
+  1) Для сотрудников без личного мобильного телефона кадровик может провести очное ознакомление и зафиксировать факт прохождения инструктажа/теста вручную через административный интерфейс, с указанием способа подтверждения (бумажный лист ознакомления, подпись).<br>
+  2) Допускается прохождение теста с общего терминала подразделения при условии ввода табельного номера и дополнительного кода, выданного кадровиком.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

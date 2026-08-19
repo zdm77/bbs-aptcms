@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+  .app-layout { display: flex; min-height: 780px; }
+  .sidebar { width: 220px; background: #2b3446; color: #fff; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 0; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px; border-bottom: 1px solid #3d4a63; margin-bottom: 14px; }
+  .logo-box-nav { width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label { font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 20px 6px 20px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 12px; color: #b6bdd0; }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge { margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold; padding: 1px 6px; border-radius: 8px; }
+  .sidebar-user { margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #545f78; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0; }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .breadcrumb-row { font-size: 10.5px; color: #999; margin-bottom: 14px; }
+  .breadcrumb-row .cur { color: #555; font-weight: bold; }
+
+  .profile-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .profile-left { display: flex; align-items: center; gap: 16px; }
+  .photo-box { width: 64px; height: 64px; border-radius: 10px; border: 1.5px dashed #c7ccd6; background: #f5f6f8; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #aaa; text-align: center; flex-shrink: 0; }
+  .profile-title { font-size: 19px; font-weight: bold; color: #222; }
+  .profile-meta { font-size: 11.5px; color: #888; margin-top: 4px; }
+  .header-actions { display: flex; gap: 8px; }
+  .btn-primary { padding: 9px 18px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px; font-size: 11.5px; font-weight: bold; color: #555; }
+  .btn-secondary { padding: 9px 16px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px; font-size: 11.5px; color: #777; }
+
+  .panel { background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 20px 22px; margin-bottom: 16px; }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 14px; }
+
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 20px; }
+  .row { margin-bottom: 18px; }
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 5px; display: flex; gap: 4px; }
+  .req { color: #c25b5b; }
+  .opt-tag { color: #aaa; font-weight: normal; font-style: italic; }
+  .field-box { width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa; display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #aaa; }
+  .field-box.select::after { content: "▾"; margin-left: auto; color: #999; }
+
+  .upload-placeholder { border: 1.5px dashed #ddd; border-radius: 5px; padding: 12px; font-size: 10.5px; color: #aaa; text-align: center; }
+  .upload-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .info-box { background: #f7f9fd; border: 1px dashed #b9c8ea; border-radius: 4px; padding: 10px 14px; font-size: 10.5px; color: #6a7fa8; margin-bottom: 4px; line-height: 1.6; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; }
+  .legend { margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Создание сотрудника</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.3 ТЗ</div>
+</div>
+<div class="frame-title">Экран 7 из 10 · Блок «Оргструктура и персонал» — Создание сотрудника (открывается из списка сотрудников, кнопка «+ Добавить сотрудника»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="logo-box-nav">АО</div><span>АСУОП</span></div>
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item active"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+      <div class="sidebar-user"><div class="avatar">ИИ</div><div><div class="name">Иванова И. И.</div><div class="role">Кадровик</div></div></div>
+    </div>
+
+    <div class="main">
+      <div class="breadcrumb-row">Сотрудники → <span class="cur">Новый сотрудник</span></div>
+
+      <div class="profile-header">
+        <div class="profile-left">
+          <div class="photo-box">ФОТО<br>(нет)</div>
+          <div>
+            <div class="profile-title">Новый сотрудник</div>
+            <div class="profile-meta">Заполните обязательные поля, чтобы создать карточку</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="btn-secondary">Отменить</div>
+          <div class="btn-primary">СОЗДАТЬ СОТРУДНИКА</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Личные данные</div>
+        <div class="grid-3 row">
+          <div>
+            <span class="field-label">Фамилия, Имя, Отчество <span class="req">*</span></span>
+            <div class="field-box">Например: Иванов Иван Иванович</div>
+          </div>
+          <div>
+            <span class="field-label">Табельный номер <span class="req">*</span></span>
+            <div class="field-box">Например: 001473</div>
+          </div>
+          <div>
+            <span class="field-label">Должность <span class="req">*</span></span>
+            <div class="field-box select">Выберите или введите должность</div>
+          </div>
+        </div>
+        <div class="grid-3 row">
+          <div>
+            <span class="field-label">Подразделение <span class="req">*</span></span>
+            <div class="field-box select">Выберите подразделение</div>
+          </div>
+          <div></div>
+          <div></div>
+        </div>
+        <div class="grid-3 row">
+          <div>
+            <span class="field-label">Дата приёма <span class="req">*</span></span>
+            <div class="field-box">ДД.ММ.ГГГГ</div>
+          </div>
+          <div>
+            <span class="field-label">Контактный телефон <span class="req">*</span></span>
+            <div class="field-box">+7 (___) ___-__-__</div>
+          </div>
+          <div>
+            <span class="field-label">Email <span class="opt-tag">(необязательно)</span></span>
+            <div class="field-box">name@company.ru</div>
+          </div>
+        </div>
+
+        <div class="panel-title" style="margin-top:8px;">Документы <span class="opt-tag" style="font-size:10.5px;">(необязательно, можно прикрепить позже)</span></div>
+        <div class="upload-row">
+          <div class="upload-placeholder">📄 Должностная инструкция — PDF, до 10 МБ</div>
+          <div class="upload-placeholder">📑 Трудовой договор (скан) — PDF, до 10 МБ</div>
+        </div>
+
+        <div class="info-box" style="margin-top:18px;">
+          ℹ После создания карточки сотрудник появится в реестре и в дереве оргструктуры выбранного подразделения. Доступ к PWA и назначение первых материалов настраиваются отдельно, после сохранения карточки.
+        </div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Поля соответствуют карточке сотрудника из п. 4.2.3: ФИО, табельный номер, должность, подразделение, дата приёма, контактный телефон — обязательны; фотография, email, должностная инструкция, трудовой договор — необязательны и могут быть добавлены позже.<br>
+        • После нажатия «Создать сотрудника» — переход в полную карточку созданного сотрудника (см. wireframe 8 «Карточка сотрудника») с доступными вкладками «Обучение» и «Заметки».<br>
+        • Форма создания в ТЗ отдельно не описана — построена по аналогии с карточкой сотрудника (см. wireframe 8), без вкладок «Обучение»/«История», которых для ещё не сохранённой карточки не существует.<br>
+        • Табельный номер уникален в пределах предприятия (п. 4.2.3) — при вводе занятого значения поле подсвечивается ошибкой; он же служит логином при входе с общего терминала подразделения (п. 4.2.7, wireframe Г.2).<br>
+        • Валидация обязательных полей — на стороне клиента и сервера; кнопка «Создать сотрудника» неактивна, пока не заполнены все обязательные поля.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3 «Подсистема «Управление персоналом»»):</b><br>
+  1) Карточка сотрудника: ФИО (да), фотография (нет), должность (да), подразделение (да), дата приёма (да), контактный телефон (да), email (нет), должностная инструкция — файл PDF (нет), трудовой договор — скан (нет).<br>
+  2) Функция: «привязка к подразделению» — реализуется через обязательное поле «Подразделение» при создании.<br>
+  3) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

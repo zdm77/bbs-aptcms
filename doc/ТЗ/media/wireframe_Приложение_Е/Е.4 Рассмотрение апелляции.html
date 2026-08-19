@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Рассмотрение апелляции</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 22px 24px 26px 24px;
+  background: #ffffff;
+  font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+  color: #1f2a33; width: 1100px;
+}
+h1.wf-title { font-size: 21px; font-weight: bold; margin: 0 0 5px 0; letter-spacing: -0.2px; }
+.wf-sub { font-size: 11.5px; color: #5b6875; margin: 0 0 13px 0; }
+.wf-badge {
+  display: inline-block; background: #e9ecf0; border: 1px solid #ccd3da; border-radius: 4px;
+  padding: 6px 12px; font-size: 11.5px; font-weight: bold; color: #2c3e50; margin-bottom: 14px;
+}
+/* browser frame */
+.frame { border: 1px solid #d2d8de; border-radius: 6px; overflow: hidden; background: #fff; }
+.frame-bar { background: #e9ecef; padding: 7px 10px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #d9dde2; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #c3c9cf; }
+.addr { flex: 1; height: 13px; background: #fff; border: 1px solid #d9dde2; border-radius: 7px; margin-left: 6px; }
+.app { display: flex; min-height: 640px; }
+
+/* sidebar */
+.side { width: 174px; background: #2f4056; color: #cfd8e3; flex-shrink: 0; display: flex; flex-direction: column; }
+.side-logo { padding: 15px 14px 13px 14px; font-size: 14px; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 7px; }
+.side-logo .mark { width: 21px; height: 21px; border-radius: 4px; background: #4a6488; font-size: 9px; display: flex; align-items: center; justify-content: center; color: #dbe6f5; }
+.side-sec { font-size: 8.5px; letter-spacing: 0.8px; color: #8496ab; padding: 12px 14px 4px 14px; }
+.side-i { font-size: 11.5px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; border-left: 3px solid transparent; }
+.side-i.on { background: #3b5070; color: #fff; border-left-color: #7fb0e8; font-weight: bold; }
+.side-i .cnt { background: #d9534f; color: #fff; font-size: 9px; border-radius: 8px; padding: 1px 6px; }
+.side-user { margin-top: auto; border-top: 1px solid rgba(255,255,255,.13); padding: 11px 14px; display: flex; align-items: center; gap: 8px; }
+.side-user .av { width: 22px; height: 22px; border-radius: 50%; background: #56698a; font-size: 8.5px; color: #dbe6f5; display: flex; align-items: center; justify-content: center; }
+.side-user b { font-size: 11px; color: #fff; display: block; }
+.side-user span { font-size: 9.5px; color: #97a7ba; }
+
+/* main */
+.main { flex: 1; background: #f4f6f8; padding: 15px 17px 18px 17px; min-width: 0; }
+.ph { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+.ph h2 { font-size: 18px; margin: 0 0 3px 0; }
+.ph .psub { font-size: 11px; color: #6b7885; }
+.crumb { font-size: 10.5px; color: #6b7885; margin-bottom: 4px; }
+.crumb a { color: #2f6fb0; text-decoration: none; }
+.acts { display: flex; gap: 7px; flex-shrink: 0; }
+.btn { border: 1px solid #c3ccd6; background: #fff; border-radius: 4px; padding: 6px 11px; font-size: 11px; color: #35424f; white-space: nowrap; }
+.btn.pri { background: #2f5c8f; border-color: #2f5c8f; color: #fff; font-weight: bold; }
+.btn.blu { border-color: #9dbde0; color: #2f6fb0; font-weight: bold; }
+.btn.sm { padding: 4px 9px; font-size: 10.5px; }
+
+.kpis { display: flex; gap: 9px; margin-bottom: 12px; }
+.kpi { flex: 1; background: #fff; border: 1px solid #e0e4e9; border-radius: 5px; padding: 9px 11px; }
+.kpi .k { font-size: 8.5px; letter-spacing: .5px; color: #7b8794; margin-bottom: 5px; line-height: 1.3; }
+.kpi .v { font-size: 22px; font-weight: bold; line-height: 1; }
+.kpi .n { font-size: 9.5px; color: #7b8794; margin-top: 4px; }
+.kpi .v.red { color: #c0392b; } .kpi .v.amb { color: #b07d17; } .kpi .v.grn { color: #2f7a3a; }
+
+.card { background: #fff; border: 1px solid #e0e4e9; border-radius: 5px; margin-bottom: 11px; }
+.card > .ct { font-size: 12.5px; font-weight: bold; padding: 10px 12px 0 12px; }
+.card > .cb { padding: 10px 12px 12px 12px; }
+.card.pad { padding: 11px 12px; }
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid #e0e4e9; background: #fff; border: 1px solid #e0e4e9; border-bottom: none; border-radius: 5px 5px 0 0; padding: 0 6px; }
+.tabs .t { font-size: 11.5px; padding: 9px 12px; color: #6b7885; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; }
+.tabs .t.on { color: #1f2a33; font-weight: bold; border-bottom-color: #2f5c8f; background: #f7f9fb; }
+.tabs .t .pill-c { background: #fbe4e4; color: #b13333; font-size: 9.5px; border-radius: 8px; padding: 1px 6px; }
+.under-tabs { border: 1px solid #e0e4e9; border-top: none; border-radius: 0 0 5px 5px; background: #fff; margin-bottom: 11px; }
+
+.filters { display: flex; gap: 7px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #eef1f4; }
+.sel { border: 1px solid #c3ccd6; border-radius: 4px; padding: 5px 9px; font-size: 10.5px; color: #35424f; background: #fff; white-space: nowrap; }
+.inp { flex: 1; border: 1px solid #c3ccd6; border-radius: 4px; padding: 5px 9px; font-size: 10.5px; color: #9aa4ae; background: #fff; min-width: 60px; }
+.field { border: 1px solid #c3ccd6; border-radius: 4px; padding: 6px 9px; font-size: 11px; color: #35424f; background: #fff; }
+.field.ph2 { color: #9aa4ae; }
+.lbl { font-size: 10.5px; color: #6b7885; margin-bottom: 4px; display: block; }
+.req { color: #c0392b; }
+
+table.tb { width: 100%; border-collapse: collapse; }
+table.tb th { font-size: 8.8px; letter-spacing: .5px; color: #7b8794; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e7eb; font-weight: bold; }
+table.tb td { font-size: 11px; padding: 9px 10px; border-bottom: 1px solid #eef1f4; vertical-align: top; color: #35424f; }
+table.tb td.n { font-weight: bold; color: #1f2a33; }
+table.tb tr.warn td { background: #fdf6e6; }
+table.tb tr.bad td { background: #fdf0ef; }
+table.tb tr:last-child td { border-bottom: none; }
+.a { color: #2f6fb0; font-size: 11px; }
+.kv .a, table.tb .a, .notif .a, .info-box .a, .note-box .a { font-size: inherit; }
+.a + .a { margin-left: 9px; }
+
+.pill { display: inline-block; font-size: 9.5px; border-radius: 3px; padding: 2px 7px; white-space: nowrap; }
+.pill.g { background: #e3f3e5; color: #2f7a3a; }
+.pill.r { background: #fbe4e4; color: #b13333; }
+.pill.a { background: #fdf1d8; color: #8a6416; }
+.pill.b { background: #e4edfa; color: #2f5f9e; }
+.pill.n { background: #eceff2; color: #5b6875; }
+
+.tfoot { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; font-size: 10.5px; color: #7b8794; }
+.pg { display: flex; gap: 4px; }
+.pg span { border: 1px solid #d5dbe1; border-radius: 3px; padding: 2px 7px; font-size: 10px; color: #5b6875; }
+.pg span.on { background: #2f5c8f; border-color: #2f5c8f; color: #fff; }
+
+.cols { display: flex; gap: 11px; align-items: flex-start; }
+.col-l { flex: 1; min-width: 0; }
+.col-r { width: 258px; flex-shrink: 0; }
+.col-r.wide { width: 300px; }
+
+.kv { font-size: 11px; color: #5b6875; line-height: 1.75; }
+.kv b { color: #1f2a33; }
+.note-box { background: #fdf6e6; border: 1px solid #f0dfb4; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #7a6118; line-height: 1.5; }
+.info-box { background: #eef4fb; border: 1px solid #cfe0f2; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #2f5f9e; line-height: 1.5; }
+.err-box { background: #fdf0ef; border: 1px solid #f3cfcc; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #99332c; line-height: 1.5; }
+.gray-box { background: #f7f9fb; border: 1px solid #e6eaee; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #4b5866; line-height: 1.55; }
+
+.chk { display: inline-block; width: 11px; height: 11px; border: 1px solid #b3bcc6; border-radius: 2px; background: #fff; vertical-align: -1px; margin-right: 6px; }
+.chk.on { background: #2f6fb0; border-color: #2f6fb0; }
+.rad { display: inline-block; width: 11px; height: 11px; border: 1px solid #b3bcc6; border-radius: 50%; background: #fff; vertical-align: -1px; margin-right: 6px; }
+.rad.on { border: 3px solid #2f6fb0; }
+.opt { font-size: 11px; color: #35424f; margin-bottom: 7px; }
+.opt .h { color: #7b8794; font-size: 10px; }
+
+.bar-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; margin-bottom: 6px; }
+.bar-row .nm { width: 120px; color: #35424f; flex-shrink: 0; }
+.bar-track { flex: 1; height: 11px; background: #eef1f4; border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; background: #6f9fd4; }
+.bar-fill.red { background: #d98b84; }
+.bar-fill.amb { background: #e0be74; }
+.bar-row .vl { width: 34px; text-align: right; color: #5b6875; }
+
+.slider { position: relative; height: 26px; margin: 6px 0 2px 0; }
+.slider .trk { position: absolute; top: 11px; left: 0; right: 0; height: 4px; background: #e2e7ec; border-radius: 2px; }
+.slider .fil { position: absolute; top: 11px; left: 0; height: 4px; background: #2f6fb0; border-radius: 2px; }
+.slider .hnd { position: absolute; top: 5px; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 2px solid #2f6fb0; }
+.slider .tk { position: absolute; top: 20px; font-size: 9px; color: #8b96a2; }
+
+.notif { display: flex; gap: 9px; padding: 10px 12px; border-bottom: 1px solid #eef1f4; align-items: flex-start; }
+.notif:last-child { border-bottom: none; }
+.notif.unread { background: #f7fafd; }
+.notif .ic { width: 22px; height: 22px; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+.notif .bd { flex: 1; min-width: 0; }
+.notif .tt { font-size: 11.5px; font-weight: bold; margin-bottom: 2px; }
+.notif .dd { font-size: 10.5px; color: #6b7885; line-height: 1.5; }
+.notif .tm { font-size: 9.5px; color: #97a2ad; white-space: nowrap; flex-shrink: 0; }
+
+.step { display: flex; gap: 0; margin-bottom: 11px; }
+.step div { flex: 1; text-align: center; font-size: 10.5px; padding: 7px 4px; border: 1px solid #dde2e7; background: #fff; color: #7b8794; }
+.step div.on { border-color: #2f5c8f; color: #1f2a33; font-weight: bold; }
+.step div:first-child { border-radius: 4px 0 0 4px; }
+.step div:last-child { border-radius: 0 4px 4px 0; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* footer blocks */
+.wf-notes { border-top: 1px dashed #c3ccd6; margin-top: 16px; padding-top: 11px; }
+.wf-notes .h { font-size: 11.5px; font-weight: bold; margin-bottom: 6px; }
+.wf-notes ul { margin: 0; padding-left: 17px; }
+.wf-notes li { font-size: 10.8px; color: #35424f; line-height: 1.55; margin-bottom: 3px; }
+.wf-ctx { border: 1px solid #d2d8de; border-radius: 5px; padding: 11px 13px; margin-top: 13px; }
+.wf-ctx .h { font-size: 11.8px; font-weight: bold; margin-bottom: 6px; }
+.wf-ctx ol { margin: 0; padding-left: 19px; }
+.wf-ctx li { font-size: 10.8px; color: #35424f; line-height: 1.55; margin-bottom: 4px; }
+.mark { background: #dff0d8; padding: 0 3px; border: 1px solid #b7d8a8; border-radius: 2px; }
+</style></head>
+<body>
+<h1 class="wf-title">Wireframe: Рассмотрение апелляции</h1>
+<div class="wf-sub">АСУОП v2.7 · Роль: Кадровик · Веб-интерфейс, десктоп · Согласно п. 4.2.5, 4.2.7, 4.2.9 ТЗ</div>
+<div class="wf-badge">Экран 4 из 9 · Блок «Реестры и аналитика» — Рассмотрение апелляции</div>
+<div class="frame">
+  <div class="frame-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="addr"></div></div>
+  <div class="app"><div class="side"><div class="side-logo"><div class="mark">АО</div>АСУОП</div><div class="side-i"><span>Дашборд</span></div><div class="side-sec">ПЕРСОНАЛ</div><div class="side-i"><span>Оргструктура</span></div><div class="side-i"><span>Сотрудники</span></div><div class="side-i"><span>Заметки</span><span class="cnt">3</span></div><div class="side-sec">ОБУЧЕНИЕ</div><div class="side-i"><span>Инструкции (ИИ)</span></div><div class="side-i"><span>Тесты (ИИ)</span></div><div class="side-i on"><span>Реестры и аналитика</span></div><div class="side-sec">КОММУНИКАЦИЯ</div><div class="side-i"><span>Рассылки</span></div><div class="side-i"><span>Уведомления</span><span class="cnt">5</span></div><div class="side-sec">ПРЕДПРИЯТИЕ</div><div class="side-i"><span>Тариф и биллинг</span></div><div class="side-i"><span>Документы</span></div><div class="side-i"><span>Профиль предприятия</span></div><div class="side-i"><span>Журнал операций</span></div><div class="side-user"><div class="av">ИИ</div><div><b>Иванова И. И.</b><span>Кадровик</span></div></div></div><div class="main">
+<div class="ph">
+  <div>
+    <div class="crumb"><span class="a">Реестры и аналитика</span> / <span class="a">Апелляции</span> / Апелляция №А-2026-041</div>
+    <h2>Рассмотрение апелляции</h2>
+    <div class="psub">Пересмотр результата открытого вопроса по обращению сотрудника</div>
+  </div>
+  <div class="acts"><div class="btn">← К списку апелляций</div><div class="btn blu">Сохранить решение</div></div>
+</div>
+
+<div class="cols">
+ <div class="col-l">
+  <div class="card pad">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div>
+        <div style="font-size:13px;font-weight:bold">Апелляция №А-2026-041 · вопрос 9, открытый ответ</div>
+        <div class="kv" style="margin-top:3px">Сорокин А. П. · Наладчик ЧПУ · Цех №2, сборка · тест «Станок ЧПУ CLX 450 — допуск к работе», попытка 1</div>
+      </div>
+      <span class="pill a">На рассмотрении</span>
+    </div>
+
+    <div style="border-top:1px solid #eef1f4;margin:10px 0"></div>
+
+    <div class="lbl">Текст вопроса</div>
+    <div class="gray-box">Перечислите условия, при которых запрещается запуск станка после смены инструмента.</div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div><div class="lbl">Эталонный ответ</div>
+        <div class="gray-box">Не завершена фиксация инструмента; не выполнена пробная прокрутка на холостом ходу; отсутствует отметка наладчика в сменном журнале; открыто защитное ограждение; не восстановлены нулевые координаты.</div></div>
+      <div><div class="lbl">Ответ сотрудника</div>
+        <div class="gray-box" style="background:#fff;border-color:#d5dbe1">Если инструмент не зажат до упора, если не сделан холостой прогон, если кожух открыт и если нет записи в журнале смены.</div></div>
+    </div>
+
+    <div class="info-box" style="margin-top:10px"><b>Текущая оценка:</b> 1 из 3 баллов · ИИ-оценка, уверенность 0,81 (выше порога — на ручную проверку не направлялась) · итог теста <b>72%</b> при пороге <b>85%</b> · статус <span class="pill r">Не пройден</span></div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:7px">Обращение сотрудника</div>
+    <div class="kv" style="margin-bottom:6px">Подана: <b>09.08.2026, 08:41</b> через PWA · срок рассмотрения: <b>до 13.08.2026</b> <span class="pill a">осталось 3 дня</span></div>
+    <div class="gray-box" style="background:#fff;border-color:#d5dbe1">«Я перечислил четыре из пяти условий своими словами: зажим инструмента, холостой прогон, открытое ограждение и запись в сменном журнале. Считаю, что балл занижен, прошу пересмотреть оценку.»</div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:9px">Решение по апелляции</div>
+    <div class="opt"><span class="rad on"></span><b>Удовлетворить</b> — изменить балл за вопрос</div>
+    <div class="opt"><span class="rad"></span><b>Удовлетворить частично</b> — изменить балл, итог теста не пересматривать</div>
+    <div class="opt"><span class="rad"></span><b>Отклонить</b> — оставить оценку без изменений</div>
+
+    <div class="grid3" style="margin:9px 0 10px 0">
+      <div><span class="lbl">Новый балл за вопрос</span><div class="field">2,5 &nbsp;/&nbsp; 3</div></div>
+      <div><span class="lbl">Итог теста после пересчёта</span><div class="field">87% · <span class="pill g">Пройден</span></div></div>
+      <div><span class="lbl">Рассмотрел</span><div class="field">Иванова И. И. · 10.08.2026</div></div>
+    </div>
+
+    <span class="lbl">Обоснование решения <span class="req">*</span> — сохраняется в журнале операций</span>
+    <div class="field ph2" style="height:40px">Ответ содержит 4 из 5 смысловых элементов эталона, сформулированных корректно; балл повышен пропорционально…</div>
+
+    <div style="margin-top:9px"><span class="lbl">Комментарий сотруднику (отображается в инбоксе PWA)</span>
+      <div class="field ph2" style="height:34px">Апелляция удовлетворена, балл за вопрос 9 повышен. Тест зачтён.</div></div>
+
+    <div class="opt" style="margin-top:10px"><span class="chk on"></span>Пересчитать итоговый результат и обновить статус прохождения</div>
+    <div class="opt"><span class="chk on"></span>Уведомить сотрудника о решении по апелляции (п. 4.2.7, 4.2.9)</div>
+    <div class="opt"><span class="chk"></span>Направить вопрос на актуализацию в редактор теста (эталон дополнить формулировками)</div>
+
+    <div style="display:flex;gap:7px;margin-top:11px">
+      <div class="btn pri">Сохранить решение</div>
+      <div class="btn">Запросить пояснение у сотрудника</div>
+      <div class="btn">Отмена</div>
+    </div>
+  </div>
+ </div>
+
+ <div class="col-r">
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:7px">Карточка сотрудника</div>
+    <div class="kv">Сорокин А. П.<br>Должность: <b>Наладчик ЧПУ</b><br>Подразделение: <b>Цех №2, сборка</b><br>Табельный номер: <b>001902</b><br>Апелляций подано ранее: <b>1</b> (отклонена)</div>
+    <div style="margin-top:8px"><span class="a">Открыть реестр ответов</span></div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:7px">Хронология</div>
+    <div class="kv" style="font-size:10.5px">
+      <b>07.08.2026, 11:20</b> — тест завершён, 72%, не пройден<br>
+      <b>07.08.2026, 11:21</b> — результат показан сотруднику<br>
+      <b>09.08.2026, 08:41</b> — подана апелляция по вопросу 9<br>
+      <b>09.08.2026, 08:41</b> — уведомление кадровику (п. 4.2.9)<br>
+      <b>10.08.2026, 10:05</b> — открыто на рассмотрение
+    </div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:7px">Настройки теста</div>
+    <div class="kv" style="font-size:10.5px">
+      Апелляция по открытым вопросам: <b>разрешена</b><br>
+      Порог прохождения: <b>85%</b><br>
+      Попыток: <b>1</b><br>
+      Порог уверенности ИИ: <b>0,75</b>
+    </div>
+    <div class="note-box" style="margin-top:8px">Решение по апелляции не расходует попытку сотрудника. При отклонении апелляции кадровик может отдельно предоставить дополнительную попытку (п. 4.2.5).</div>
+  </div>
+ </div>
+</div>
+</div></div>
+</div>
+<div class="wf-notes"><div class="h">Примечания:</div><ul><li>Экран реализует п. 4.2.5: сотрудник может запросить пересмотр результата открытого вопроса через PWA; апелляция поступает кадровику на рассмотрение.</li><li>Апелляция может быть подана и по ответу, который ИИ оценил с высокой уверенностью и который не попадал в очередь ручной проверки (wireframe Е.3), — поэтому экраны разделены.</li><li>Три варианта решения различаются последствиями: «Удовлетворить» пересчитывает итог и может изменить статус на «Пройден»; «Удовлетворить частично» меняет только балл; «Отклонить» сохраняет оценку.</li><li>Поле «Обоснование решения» обязательно во всех трёх вариантах и попадает в журнал операций (п. 4.2.13); комментарий сотруднику — отдельное поле, видимое в инбоксе PWA (п. 4.2.7).</li><li>Срок рассмотрения апелляции отображается счётчиком; при приближении срока формируется напоминание кадровику через модуль уведомлений (п. 4.2.9).</li><li>Чекбокс «Направить вопрос на актуализацию» создаёт задачу в редакторе теста (wireframe Д.7) — механизм обратной связи для эталонных ответов.</li><li>Кнопка «Запросить пояснение у сотрудника» переводит апелляцию в статус «Ожидает ответа сотрудника» и приостанавливает срок рассмотрения.</li></ul></div>
+<div class="wf-ctx"><div class="h">Контекст из ТЗ (п. 4.2.5 «Конструктор тестов (ИИ)», п. 4.2.9 «Модуль уведомлений»):</div><ol><li>Сотрудник может запросить пересмотр результата открытого вопроса (апелляция) через интерфейс PWA; апелляция поступает кадровику на рассмотрение (п. 4.2.5).</li><li>Дополнительные настройки теста включают разрешение апелляции по открытым вопросам (п. 4.2.5).</li><li>Инбокс уведомлений сотрудника содержит результат проверки открытого ответа и решение по апелляции (п. 4.2.7); экран результата теста содержит кнопку подачи апелляции, если она разрешена настройкой теста.</li><li>Триггеры уведомлений кадровику включают поступление апелляции по результату открытого вопроса (п. 4.2.9).</li></ol></div>
+</body></html>

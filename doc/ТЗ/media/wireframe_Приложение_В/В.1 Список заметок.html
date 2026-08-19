@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+  .app-layout { display: flex; min-height: 860px; }
+  .sidebar { width: 220px; background: #2b3446; color: #fff; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 0; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px; border-bottom: 1px solid #3d4a63; margin-bottom: 14px; }
+  .logo-box-nav { width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label { font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 20px 6px 20px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 12px; color: #b6bdd0; }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge { margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold; padding: 1px 6px; border-radius: 8px; }
+  .sidebar-user { margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #545f78; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0; }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+  .btn-primary { padding: 9px 18px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px; font-size: 11.5px; font-weight: bold; color: #555; }
+
+  .summary-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 18px; }
+  .sum-card { background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 12px 14px; }
+  .sum-num { font-size: 18px; font-weight: bold; color: #2b3446; }
+  .sum-num.danger { color: #c25b5b; }
+  .sum-label { font-size: 9.5px; color: #999; margin-top: 4px; }
+
+  .tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1.5px solid #e2e4e9; }
+  .tab { padding: 10px 16px; font-size: 12px; color: #888; border-bottom: 2.5px solid transparent; margin-bottom: -1.5px; }
+  .tab.active { color: #2b3446; font-weight: bold; border-bottom-color: #6a8fd8; }
+  .tab .count { font-size: 9.5px; color: #aaa; margin-left: 4px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .search-box { height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px; background: #fff; font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 6px; width: 240px; }
+  .filter-box { height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px; background: #fff; font-size: 11px; color: #777; display: flex; align-items: center; gap: 6px; margin-left: 8px; }
+  .filters-left { display: flex; align-items: center; }
+
+  .note-list { display: flex; flex-direction: column; gap: 10px; }
+  .note-card { display: flex; gap: 14px; background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 14px 16px; }
+  .note-card.overdue { border-left: 3px solid #c25b5b; background: #fffaf9; }
+  .note-checkbox { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #bbb; flex-shrink: 0; margin-top: 2px; }
+  .note-checkbox.done { background: #4a8f5c; border-color: #4a8f5c; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+  .note-body { flex: 1; }
+  .note-text { font-size: 11.5px; color: #333; line-height: 1.5; margin-bottom: 8px; }
+  .note-text.done { color: #999; text-decoration: line-through; }
+  .note-meta-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .chip { font-size: 9.5px; padding: 3px 9px; border-radius: 10px; background: #eef1fb; color: #3d5a99; display: inline-flex; align-items: center; gap: 4px; }
+  .chip.dept { background: #eafaf3; color: #2f8f63; }
+  .reminder-chip { font-size: 9.5px; padding: 3px 9px; border-radius: 10px; background: #f2f3f5; color: #888; display: inline-flex; align-items: center; gap: 4px; }
+  .reminder-chip.overdue { background: #fbeceb; color: #c25b5b; font-weight: bold; }
+  .reminder-chip.upcoming { background: #fdf3e3; color: #b3792f; }
+  .status-pill { font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 8px; margin-left: auto; }
+  .status-pill.active { background: #eef1fb; color: #6a8fd8; }
+  .status-pill.overdue { background: #fbeceb; color: #c25b5b; }
+  .status-pill.done { background: #eaf3ec; color: #4a8f5c; }
+  .note-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; justify-content: space-between; flex-shrink: 0; width: 90px; }
+  .note-time { font-size: 9.5px; color: #aaa; text-align: right; line-height: 1.6; }
+  .note-time b { color: #777; font-weight: 600; }
+  .icon-links { display: flex; gap: 8px; font-size: 11px; color: #aaa; }
+  .readonly-tag { font-size: 9px; color: #bbb; font-style: italic; white-space: nowrap; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; }
+  .legend { margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Список заметок и напоминаний кадровика</h1>
+  <div class="meta">АСУОП v2.8 · Роль: Кадровик · Веб-интерфейс, десктоп · Согласно п. 4.2.3.1 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 1 из 2 · Блок «Заметки и напоминания» — Список заметок</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="logo-box-nav">АО</div><span>АСУОП</span></div>
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div>
+      <div class="nav-item active"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+      <div class="sidebar-user"><div class="avatar">ИИ</div><div><div class="name">Иванова И. И.</div><div class="role">Кадровик</div></div></div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Заметки и напоминания</div>
+          <div class="page-sub">Общий рабочий инструмент кадровой службы — видны всем кадровикам предприятия, но не сотрудникам</div>
+        </div>
+        <div class="btn-primary">+ НОВАЯ ЗАМЕТКА</div>
+      </div>
+
+      <div class="summary-row">
+        <div class="sum-card"><div class="sum-num">14</div><div class="sum-label">Всего заметок</div></div>
+        <div class="sum-card"><div class="sum-num">8</div><div class="sum-label">Активных</div></div>
+        <div class="sum-card"><div class="sum-num danger">3</div><div class="sum-label">Просроченных</div></div>
+        <div class="sum-card"><div class="sum-num">6</div><div class="sum-label">Выполненных</div></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab">Все <span class="count">14</span></div>
+        <div class="tab active">Активные <span class="count">8</span></div>
+        <div class="tab">С напоминаниями <span class="count">5</span></div>
+        <div class="tab">Выполненные <span class="count">6</span></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">🔍 Поиск по тексту заметки…</div>
+        <div class="filters-left">
+          <div class="filter-box">👤 Сотрудник ▾</div>
+          <div class="filter-box">🏢 Подразделение ▾</div>
+          <div class="filter-box">✎ Автор ▾</div>
+          <div class="filter-box">↕ По дате напоминания ▾</div>
+        </div>
+      </div>
+
+      <div class="note-list">
+
+        <div class="note-card overdue">
+          <div class="note-checkbox"></div>
+          <div class="note-body">
+            <div class="note-text">Уточнить у Смирнова К. Л. по переводу в дневную смену с сентября — обсудить с мастером участка формовки.</div>
+            <div class="note-meta-row">
+              <span class="chip">👤 Смирнов К. Л.</span>
+              <span class="reminder-chip overdue">⏰ Просрочено: 05.08.2026 09:00</span>
+              <span class="status-pill overdue">Просрочена</span>
+            </div>
+          </div>
+          <div class="note-actions">
+            <div class="icon-links">✎ 🗑</div>
+            <div class="note-time">создано 30.07.2026<br><b>Иванова И. И.</b></div>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <div class="note-checkbox"></div>
+          <div class="note-body">
+            <div class="note-text">Проверить, прошли ли все сотрудники цеха №2 повторный инструктаж по пожарной безопасности до конца недели.</div>
+            <div class="note-meta-row">
+              <span class="chip dept">🏢 Цех №2, сборка</span>
+              <span class="reminder-chip upcoming">⏰ Сегодня 15:00</span>
+              <span class="status-pill active">Активна</span>
+            </div>
+          </div>
+          <div class="note-actions">
+            <div class="icon-links readonly-tag">🔒 не автор</div>
+            <div class="note-time">создано 28.07.2026<br><b>Петров П. П.</b></div>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <div class="note-checkbox"></div>
+          <div class="note-body">
+            <div class="note-text">Подготовить список сотрудников для ежеквартальной аттестации по работе с погрузчиком.</div>
+            <div class="note-meta-row">
+              <span class="reminder-chip">⏰ 10.08.2026 10:00</span>
+              <span class="status-pill active">Активна</span>
+            </div>
+          </div>
+          <div class="note-actions">
+            <div class="icon-links">✎ 🗑</div>
+            <div class="note-time">создано 25.07.2026<br><b>Иванова И. И.</b></div>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <div class="note-checkbox"></div>
+          <div class="note-body">
+            <div class="note-text">Козлов М. Р. просил перенести назначенный тест — уточнить причину при следующем визите на участок.</div>
+            <div class="note-meta-row">
+              <span class="chip">👤 Козлов М. Р.</span>
+              <span class="reminder-chip">Без напоминания</span>
+              <span class="status-pill active">Активна</span>
+            </div>
+          </div>
+          <div class="note-actions">
+            <div class="icon-links readonly-tag">🔒 не автор</div>
+            <div class="note-time">создано 22.07.2026<br><b>Петров П. П.</b></div>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <div class="note-checkbox done">✓</div>
+          <div class="note-body">
+            <div class="note-text done">Прошёл вводный инструктаж без замечаний, карточка заведена, документы прикреплены.</div>
+            <div class="note-meta-row">
+              <span class="chip">👤 Смирнов К. Л.</span>
+              <span class="reminder-chip">Без напоминания</span>
+              <span class="status-pill done">Выполнена</span>
+            </div>
+          </div>
+          <div class="note-actions">
+            <div class="icon-links">✎ 🗑</div>
+            <div class="note-time">выполнена 14.02.2023<br><b>Иванова И. И.</b></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Экран реализует функции п. 4.2.3.1 «Подсистема «Заметки и напоминания кадровика»»: создание/редактирование/удаление, отображение списка «все / активные / с напоминаниями / выполненные», цветовая индикация просроченных напоминаний (красная полоса слева + красный статус), кнопка «Отметить как выполненное» (кружок слева от заметки).<br>
+        • Заметки видны всем кадровикам предприятия (общий рабочий инструмент кадровой службы), но не сотрудникам — уточнено заказчиком; на карточке заметки указывается автор (создатель). <b>Права доступа (уточнено):</b> редактировать и удалять заметку может только её автор; остальные кадровики могут только просматривать заметку и отмечать её выполненной (кружок слева доступен всем, значки ✎/🗑 — только автору, для чужих заметок вместо них показан индикатор «🔒 не автор»).<br>
+        • Привязка к сотруднику/подразделению — опциональна и независима (заметка может быть без привязки, с одной или с обеими одновременно).<br>
+        • Клик по заметке или значку ✎ открывает форму редактирования (см. следующий wireframe этого блока); «+ Новая заметка» открывает ту же форму в режиме создания.<br>
+        • Статус «Просрочена» выставляется автоматически системой, если наступила дата напоминания, а заметка не отмечена выполненной.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3.1 «Подсистема «Заметки и напоминания кадровика»»):</b><br>
+  1) Кадровый специалист может создавать персональные заметки с опцией напоминания; заметки не видны сотрудникам и являются общим рабочим инструментом кадровой службы предприятия — видны всем кадровикам этого предприятия (уточнено заказчиком).<br>
+  2) Отображение списка заметок: все / активные / с напоминаниями / выполненные.<br>
+  3) Цветовая индикация: просроченные напоминания выделяются красным; кнопка «Отметить как выполненное»; автоматический переход в статус «Просрочена», если дата напоминания прошла, а заметка не выполнена.<br>
+  4) Возможность прикрепить заметку к карточке конкретного сотрудника и/или к подразделению.<br>
+  5) Права доступа: удалять и редактировать заметку может только её автор; остальные кадровики предприятия — только просматривать и отмечать выполненной (уточнено заказчиком, в тексте ТЗ явно не детализировано).<br>
+  6) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

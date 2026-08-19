@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .bg-dimmed { position: relative; height: 900px; background: #f7f8fa; overflow: hidden; }
+  .bg-fake-sidebar { position: absolute; left: 0; top: 0; bottom: 0; width: 220px; background: #2b3446; }
+  .bg-fake-tree { position: absolute; left: 260px; right: 40px; top: 40px; height: 600px; background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; }
+  .dim-overlay { position: absolute; inset: 0; background: rgba(20,24,34,0.45); }
+
+  .modal { position: absolute; top: 130px; left: 440px; width: 420px; background: #fff; border-radius: 8px; box-shadow: 0 14px 44px rgba(0,0,0,0.3); overflow: hidden; }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; border-bottom: 1px solid #e2e4e9; }
+  .modal-title-row { display: flex; align-items: center; gap: 12px; }
+  .dep-icon { width: 32px; height: 32px; border-radius: 7px; background: #6a8fd8; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; flex-shrink: 0; }
+  .modal-title { font-size: 14.5px; font-weight: bold; color: #222; }
+  .modal-subtitle { font-size: 10.5px; color: #999; margin-top: 2px; }
+  .close-btn { width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid #ddd; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #888; }
+
+  .modal-body { padding: 20px 24px; }
+  .row { margin-bottom: 16px; }
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 6px; display: block; }
+  .field-box { width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa; display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #aaa; }
+  .field-box.select::after { content: "▾"; margin-left: auto; color: #999; }
+  .req { color: #c25b5b; }
+  .opt-tag { color: #aaa; font-weight: normal; font-style: italic; }
+  .hint { font-size: 10px; color: #aaa; margin-top: 4px; }
+
+  .level-row { display: flex; gap: 8px; }
+  .level-opt { flex: 1; text-align: center; padding: 9px 4px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 10px; color: #777; }
+  .level-opt.selected { border-color: #6a8fd8; background: #f2f5fc; color: #3d5a99; font-weight: bold; }
+
+  .info-box { background: #f7f9fd; border: 1px dashed #b9c8ea; border-radius: 4px; padding: 10px 12px; font-size: 10px; color: #6a7fa8; margin-bottom: 16px; line-height: 1.5; }
+
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px 22px 24px; }
+  .btn-cancel { padding: 10px 20px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px; font-size: 11.5px; color: #666; font-weight: bold; }
+  .btn-confirm { padding: 10px 20px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px; font-size: 11.5px; color: #555; font-weight: bold; }
+
+  .req-note { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 1246px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Создание подразделения</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.2 ТЗ</div>
+</div>
+<div class="frame-title">Экран 2 из 10 · Блок «Оргструктура и персонал» — Создание подразделения (открывается из дерева, кнопка «+ Добавить подразделение»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="bg-dimmed">
+    <div class="bg-fake-sidebar"></div>
+    <div class="bg-fake-tree"></div>
+    <div class="dim-overlay"></div>
+
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <div class="dep-icon">+</div>
+          <div>
+            <div class="modal-title">Новое подразделение</div>
+            <div class="modal-subtitle">Добавление узла в дерево оргструктуры</div>
+          </div>
+        </div>
+        <div class="close-btn">✕</div>
+      </div>
+
+      <div class="modal-body">
+        <div class="row">
+          <span class="field-label">Название подразделения <span class="req">*</span></span>
+          <div class="field-box">Например: Участок сборки №2</div>
+        </div>
+
+        <div class="row">
+          <span class="field-label">Родительское подразделение <span class="opt-tag">(необязательно)</span></span>
+          <div class="field-box select">Цех №1, литьё</div>
+          <div class="hint">Оставьте пустым, чтобы создать подразделение верхнего уровня</div>
+        </div>
+
+        <div class="row">
+          <span class="field-label">Уровень иерархии</span>
+          <div class="level-row">
+            <div class="level-opt">1 · Цех</div>
+            <div class="level-opt selected">2 · Участок</div>
+            <div class="level-opt">3 · Бригада/отдел</div>
+            <div class="level-opt">4 · Сектор</div>
+          </div>
+          <div class="hint">Определяется автоматически по выбранному родителю, можно скорректировать вручную</div>
+        </div>
+
+        <div class="info-box">
+          ℹ После создания подразделения можно будет прикрепить документы и переместить в него сотрудников — в карточке подразделения. Руководитель подразделения здесь не назначается: он задаётся при выдаче роли «Руководитель подразделения» в разделе «Пользователи и роли» (п. 4.2.1, wireframe А.8).
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="btn-cancel">Отменить</div>
+        <div class="btn-confirm">СОЗДАТЬ ПОДРАЗДЕЛЕНИЕ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Открывается по кнопке «+ Добавить подразделение» на экране «Дерево подразделений» (см. wireframe 1) — либо из контекстного действия «+ Добавить дочернее» на конкретном узле (тогда поле «Родительское подразделение» предзаполнено).<br>
+  • После сохранения — переход в карточку созданного подразделения (см. wireframe 3 «Карточка подразделения») для прикрепления документов и назначения сотрудников; дерево на фоне обновляется новым узлом.<br>
+  • Поля и уровень иерархии соответствуют структуре, описанной в п. 4.2.2: цех → участок → бригада/отдел → сектор.<br>
+  • Названия полей и состав формы для создания в ТЗ отдельно не описаны — построено по аналогии с картой подразделения (см. wireframe 3), содержит только то, что можно задать до создания (без документов и сотрудников, которых пока не существует).
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.2 «Подсистема «Организационная структура»»):</b><br>
+  1) «Создание иерархического дерева подразделений (цех → участок → бригада/отдел → сектор)».<br>
+  2) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .app-layout { display: flex; min-height: 900px; }
+
+  .sidebar {
+    width: 220px; background: #2b3446; color: #fff; flex-shrink: 0;
+    display: flex; flex-direction: column; padding: 20px 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px;
+    border-bottom: 1px solid #3d4a63; margin-bottom: 14px;
+  }
+  .logo-box-nav {
+    width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff;
+  }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label {
+    font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 20px 6px 20px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    font-size: 12px; color: #b6bdd0; cursor: default;
+  }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge {
+    margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #545f78;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .topbar { margin-bottom: 6px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+
+  .tabs { display: flex; gap: 4px; margin: 18px 0 20px 0; border-bottom: 1.5px solid #e2e4e9; }
+  .tab {
+    padding: 10px 18px; font-size: 12px; color: #888; border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; cursor: default;
+  }
+  .tab.active { color: #2b3446; font-weight: bold; border-bottom-color: #6a8fd8; }
+
+  .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .summary-card {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 14px 16px;
+  }
+  .summary-label { font-size: 10px; color: #999; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .summary-value { font-size: 18px; font-weight: bold; color: #2b3446; }
+  .summary-value.paid { color: #4a8f5c; }
+  .summary-value.unpaid { color: #c25b5b; }
+  .summary-value.partial { color: #b3792f; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 20px 22px; margin-bottom: 16px;
+  }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 2px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 16px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #777; display: flex; align-items: center; gap: 6px;
+  }
+  .search-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 6px; width: 200px;
+  }
+  .toolbar-actions { display: flex; gap: 8px; }
+  .btn-primary {
+    padding: 8px 16px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 11px; font-weight: bold; color: #555;
+  }
+  .btn-secondary {
+    padding: 8px 14px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 11px; color: #777;
+  }
+
+  table.reg { width: 100%; border-collapse: collapse; }
+  table.reg th {
+    text-align: left; font-size: 9.5px; color: #999; text-transform: uppercase; letter-spacing: 0.3px;
+    padding: 8px 10px; border-bottom: 1.5px solid #eee; white-space: nowrap; cursor: default;
+  }
+  table.reg th .sort-ic { color: #ccc; margin-left: 3px; }
+  table.reg td {
+    font-size: 10.5px; color: #555; padding: 11px 10px; border-bottom: 1px solid #f2f3f5; vertical-align: middle;
+  }
+  .doc-type-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+    border-radius: 5px; font-size: 10px; margin-right: 8px; flex-shrink: 0; color: #fff;
+  }
+  .doc-type-row { display: flex; align-items: center; }
+  .ic-invoice { background: #6a8fd8; }
+  .ic-upd { background: #8a6fd8; }
+  .ic-contract { background: #4a8f5c; }
+  .ic-annex { background: #5ba3a3; }
+  .ic-act { background: #d9a05b; }
+
+  .status-pill {
+    font-size: 9px; font-weight: bold; padding: 4px 9px; border-radius: 10px; display: inline-flex;
+    align-items: center; gap: 4px;
+  }
+  .status-pill.paid { background: #eaf3ec; color: #4a8f5c; }
+  .status-pill.unpaid { background: #fbeceb; color: #c25b5b; }
+  .status-pill.partial { background: #fdf3e3; color: #b3792f; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .icon-link { font-size: 12px; color: #999; }
+  .comment-cell { font-size: 10px; color: #aaa; font-style: italic; max-width: 140px; }
+
+  .pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 10.5px; color: #888; }
+  .page-btns { display: flex; gap: 6px; }
+  .page-btn { width: 24px; height: 24px; border: 1px solid #ddd; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+  .page-btn.active { background: #6a8fd8; color: #fff; border-color: #6a8fd8; }
+
+  .auto-callout {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: #f5f8fd; border: 1px dashed #a9bdea; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px;
+    font-size: 11px; color: #4a5a7a;
+  }
+  .auto-callout b { color: #3d5a99; }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Реестр документов (счета, УПД, договоры, акты)</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.11 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Тариф и биллинг (вкладка «Реестр документов»)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="app-layout">
+
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-box-nav">АО</div>
+        <span>АСУОП</span>
+      </div>
+
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item active"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+
+      <div class="sidebar-user">
+        <div class="avatar">ИИ</div>
+        <div>
+          <div class="name">Иванова И. И.</div>
+          <div class="role">Администратор предприятия</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+
+      <div class="topbar">
+        <div class="page-title">Тариф и биллинг</div>
+        <div class="page-sub">Реестр всех финансовых документов за период обслуживания — ООО «Компания»</div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab">Тарифный план</div>
+        <div class="tab active">Реестр документов</div>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-card">
+          <div class="summary-label">Документов всего</div>
+          <div class="summary-value">24</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Оплачено</div>
+          <div class="summary-value paid">19</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Не оплачено</div>
+          <div class="summary-value unpaid">2</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-label">Частично оплачено</div>
+          <div class="summary-value partial">1</div>
+        </div>
+      </div>
+
+      <div class="auto-callout">
+        <span>Следующий счёт на продление тарифа «Стандарт» будет сформирован автоматически <b>21.10.2026</b> на основе текущих банковских реквизитов.</span>
+        <span style="color:#6a8fd8; font-weight:bold; white-space:nowrap;">Реквизиты →</span>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <div class="filter-box">📄 Тип документа ▾</div>
+            <div class="filter-box">● Статус оплаты ▾</div>
+            <div class="filter-box">📅 Период ▾</div>
+            <div class="search-box">🔍 Номер, сумма…</div>
+          </div>
+          <div class="toolbar-actions">
+            <div class="btn-secondary">⭳ Экспорт реестра</div>
+            <div class="btn-primary">+ ЗАГРУЗИТЬ ДОКУМЕНТ</div>
+          </div>
+        </div>
+
+        <table class="reg">
+          <tr>
+            <th>Тип документа <span class="sort-ic">↕</span></th>
+            <th>№ документа <span class="sort-ic">↕</span></th>
+            <th>Дата выставления <span class="sort-ic">↕</span></th>
+            <th>Сумма <span class="sort-ic">↕</span></th>
+            <th>Статус оплаты <span class="sort-ic">↕</span></th>
+            <th>Дата оплаты</th>
+            <th>Комментарий</th>
+            <th>Файл</th>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-invoice">Сч</span>Счёт на оплату</div></td>
+            <td>№ 0142</td>
+            <td>21.07.2026</td>
+            <td>9 900 ₽</td>
+            <td><span class="status-pill paid"><span class="status-dot"></span>Оплачено</span></td>
+            <td>22.07.2026</td>
+            <td class="comment-cell">Продление тарифа «Стандарт», Q3</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-upd">УПД</span>УПД</div></td>
+            <td>№ 0142-У</td>
+            <td>22.07.2026</td>
+            <td>9 900 ₽</td>
+            <td><span class="status-pill paid"><span class="status-dot"></span>Оплачено</span></td>
+            <td>22.07.2026</td>
+            <td class="comment-cell">—</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-act">Акт</span>Акт выполненных работ</div></td>
+            <td>№ А-089</td>
+            <td>15.06.2026</td>
+            <td>9 900 ₽</td>
+            <td><span class="status-pill paid"><span class="status-dot"></span>Оплачено</span></td>
+            <td>16.06.2026</td>
+            <td class="comment-cell">За период апрель–июнь</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-invoice">Сч</span>Счёт на оплату</div></td>
+            <td>№ 0139</td>
+            <td>21.04.2026</td>
+            <td>9 900 ₽</td>
+            <td><span class="status-pill partial"><span class="status-dot"></span>Частично оплачено</span></td>
+            <td>28.04.2026</td>
+            <td class="comment-cell">Доплата 3 000 ₽ ожидается</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-contract">Дог</span>Договор</div></td>
+            <td>№ Д-2025-014</td>
+            <td>14.11.2025</td>
+            <td>—</td>
+            <td><span class="status-pill paid"><span class="status-dot"></span>Оплачено</span></td>
+            <td>—</td>
+            <td class="comment-cell">Оригинал договора</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-annex">Доп</span>Доп. соглашение</div></td>
+            <td>№ Д-2025-014/1</td>
+            <td>28.01.2026</td>
+            <td>—</td>
+            <td><span class="status-pill paid"><span class="status-dot"></span>Оплачено</span></td>
+            <td>—</td>
+            <td class="comment-cell">Смена тарифа на «Стандарт»</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+          <tr>
+            <td><div class="doc-type-row"><span class="doc-type-icon ic-invoice">Сч</span>Счёт на оплату</div></td>
+            <td>№ 0145</td>
+            <td>26.07.2026</td>
+            <td>19 900 ₽</td>
+            <td><span class="status-pill unpaid"><span class="status-dot"></span>Не оплачено</span></td>
+            <td>—</td>
+            <td class="comment-cell">Доплата при смене тарифа на «Про»</td>
+            <td><span class="icon-link">⭳ PDF</span></td>
+          </tr>
+        </table>
+
+        <div class="pagination">
+          <span>Показано 1–7 из 24</span>
+          <div class="page-btns">
+            <div class="page-btn active">1</div>
+            <div class="page-btn">2</div>
+            <div class="page-btn">3</div>
+            <div class="page-btn">→</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Поля реестра — согласно п. 4.2.11: тип документа, номер (автоматически/вручную), дата выставления, сумма, статус оплаты, дата оплаты, файл документа (PDF), комментарий.<br>
+        • Цветовая индикация статуса оплаты: зелёный — оплачено, красный — не оплачено, жёлтый — частично оплачено.<br>
+        • Фильтрация — по типу документа, статусу оплаты, дате; сортировка — по любому столбцу (иконки ↕ в заголовках таблицы).<br>
+        • «+ Загрузить документ» — ручная загрузка PDF разработчиком ПО (например, договора, доп. соглашения, акта); счета также формируются автоматически системой на основе тарифа и банковских реквизитов.<br>
+        • Реестр хранит историю всех выставленных документов за весь период обслуживания предприятия (без ограничения по давности).<br>
+        • Плашка автопродления — предупреждение о ближайшем автоматическом формировании счёта, с быстрой ссылкой на банковские реквизиты (см. отдельный wireframe «Банковские реквизиты»).
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.11 «Финансовый модуль (биллинг)» → Реестр документов):</b><br>
+  1) Типы документов, подлежащих учёту: счёт на оплату (в т.ч. на продление тарифа), УПД, договор (оригинал + дополнительные соглашения), акт выполненных работ/оказанных услуг.<br>
+  2) Поля реестра: тип документа, номер документа, дата выставления, сумма (в рублях), статус оплаты («Оплачено» / «Не оплачено» / «Частично оплачено»), дата оплаты, файл документа (PDF), комментарий.<br>
+  3) Функции: загрузка документа разработчиком (или автогенерация счетов системой), отображение в личном кабинете предприятия с фильтрацией и сортировкой, цветовая индикация статуса оплаты, скачивание PDF, автоформирование счёта на продление на основе тарифа и банковских реквизитов, история всех документов за весь период обслуживания.<br>
+  4) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

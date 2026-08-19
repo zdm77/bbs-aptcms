@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1000px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px;
+    font-weight: bold;
+    color: #444;
+    margin-bottom: 8px;
+    padding: 4px 10px;
+    background: #e0e0e0;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .screen {
+    width: 920px;
+    background: #ffffff;
+    border: 2px solid #999;
+    position: relative;
+    overflow: hidden;
+  }
+  .browser-bar {
+    height: 34px;
+    background: #d9d9d9;
+    border-bottom: 1px solid #b0b0b0;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .body-area { padding: 32px 56px 40px 56px; }
+
+  .page-title { font-size: 20px; font-weight: bold; color: #222; margin-bottom: 6px; }
+  .page-sub { font-size: 12px; color: #888; margin-bottom: 26px; }
+
+  /* stepper */
+  .stepper { display: flex; align-items: center; margin-bottom: 34px; }
+  .step { display: flex; align-items: center; flex-direction: column; width: 130px; text-align: center; }
+  .step-circle {
+    width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #999;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: bold; color: #777; background: #fff; margin-bottom: 6px;
+  }
+  .step.active .step-circle { border-color: #6a8fd8; color: #fff; background: #6a8fd8; }
+  .step.done .step-circle { border-color: #9db3e0; color: #fff; background: #9db3e0; }
+  .step-label { font-size: 10.5px; color: #888; line-height: 1.3; }
+  .step.active .step-label { color: #444; font-weight: bold; }
+  .step-line { flex: 1; height: 1.5px; background: #ccc; margin: 0 -4px; margin-bottom: 22px; }
+
+  .section-title {
+    font-size: 13px; font-weight: bold; color: #555; margin: 22px 0 14px 0;
+    padding-bottom: 6px; border-bottom: 1px solid #e5e5e5;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 20px; }
+
+  .field-group { margin-bottom: 0; }
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 5px; display: flex; gap: 4px; }
+  .req { color: #c25b5b; }
+  .field-box {
+    width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa;
+    display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #aaa;
+  }
+  .field-box.select::after { content: "▾"; margin-left: auto; color: #999; }
+  .field-box.textarea { height: 56px; align-items: flex-start; padding-top: 8px; }
+
+  .row { margin-bottom: 18px; }
+
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; }
+  .btn-primary {
+    padding: 12px 34px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 12.5px; font-weight: bold; color: #555; letter-spacing: 0.5px;
+  }
+  .btn-secondary {
+    padding: 12px 28px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 12.5px; color: #888;
+  }
+
+  .hint {
+    font-size: 10px; color: #aaa; margin-top: 4px;
+  }
+
+  .req-note {
+    margin-top: 30px; padding-top: 16px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 886px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Регистрация предприятия</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия (владелец аккаунта) · Веб-интерфейс, десктоп · Согласно п. 4.2.1 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Мастер регистрации предприятия (шаг 1 из 3 — данные организации)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="body-area">
+
+    <div class="page-title">Регистрация предприятия</div>
+    <div class="page-sub">Заполните данные об организации, чтобы создать личный кабинет предприятия</div>
+
+    <div class="stepper">
+      <div class="step active">
+        <div class="step-circle">1</div>
+        <div class="step-label">Данные<br>организации</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">2</div>
+        <div class="step-label">Банковские<br>реквизиты</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">3</div>
+        <div class="step-label">Тарифный<br>план</div>
+      </div>
+    </div>
+
+    <div class="section-title">ОБЩИЕ ДАННЫЕ ОРГАНИЗАЦИИ</div>
+    <div class="grid-2 row">
+      <div class="field-group">
+        <span class="field-label">Наименование организации <span class="req">*</span></span>
+        <div class="field-box">ООО «Компания»</div>
+      </div>
+      <div class="field-group">
+        <span class="field-label">ИНН / ОГРН <span class="req">*</span></span>
+        <div class="field-box">7712345678 / 1157746123456</div>
+      </div>
+    </div>
+
+    <div class="grid-2 row">
+      <div class="field-group">
+        <span class="field-label">Юридический адрес <span class="req">*</span></span>
+        <div class="field-box">г. Москва, ул. Примерная, д. 1</div>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Фактический адрес</span>
+        <div class="field-box">Совпадает с юридическим ☐</div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field-group">
+        <span class="field-label">Отрасль / сфера деятельности <span class="req">*</span></span>
+        <div class="field-box select">Выберите отрасль</div>
+      </div>
+    </div>
+
+    <div class="section-title">КОНТАКТНОЕ ЛИЦО (ОТВЕТСТВЕННЫЙ)</div>
+    <div class="grid-3 row">
+      <div class="field-group">
+        <span class="field-label">ФИО <span class="req">*</span></span>
+        <div class="field-box">Иванов Иван Иванович</div>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Телефон <span class="req">*</span></span>
+        <div class="field-box">+7 (___) ___-__-__</div>
+      </div>
+      <div class="field-group">
+        <span class="field-label">Email <span class="req">*</span></span>
+        <div class="field-box">name@company.ru</div>
+      </div>
+    </div>
+    <div class="hint">Это лицо станет учётной записью «Администратор предприятия» — на указанный email будет отправлено подтверждение.</div>
+
+    <div class="btn-row">
+      <div class="btn-secondary">Отмена</div>
+      <div class="btn-primary">ДАЛЕЕ: БАНКОВСКИЕ РЕКВИЗИТЫ →</div>
+    </div>
+
+    <div class="req-note">
+      Примечания:<br>
+      • Поля, отмеченные *, обязательны для заполнения (см. п. 4.2.1 ТЗ).<br>
+      • Мастер регистрации состоит из 3 шагов: данные организации → банковские реквизиты → выбор тарифного плана. Прогресс сохраняется между шагами.<br>
+      • Валидация форматов: ИНН (10/12 цифр), ОГРН (13/15 цифр), телефон, email — на клиенте и на сервере.<br>
+      • После завершения всех шагов создаётся личный кабинет предприятия и учётная запись «Администратор предприятия» (данные для входа направляются на указанный email).<br>
+      • Банковские реквизиты (шаг 2) — обязательный раздел для платных тарифов: наименование банка, БИК, корреспондентский счёт, расчётный счёт, наименование и ИНН получателя, КПП (опционально); при выборе бесплатного пробного тарифа шаг 2 пропускается (см. шаг 3, п. 4.2.1 ТЗ).<br>
+      • Логотип предприятия на этапе регистрации не запрашивается — загружается в «Настройках профиля» после создания кабинета (п. 4.2.1, wireframe А.6).<br>
+      • Тарифный план (шаг 3) определяет лимиты: число сотрудников, объём хранилища, число рассылок в месяц, доступность ИИ-конструкторов, период действия.
+    </div>
+
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.1 «Личный кабинет предприятия»):</b><br>
+  1) Регистрация предприятия включает: наименование организации, ИНН/ОГРН, юридический и фактический адрес, отрасль/сферу деятельности, контактные данные ответственного лица (ФИО, телефон, email).<br>
+  2) Банковские реквизиты — обязательный раздел для платных тарифов (используются в т.ч. для автоформирования счетов на оплату); при выборе бесплатного пробного тарифа не заполняются.<br>
+  3) Предприятие подключается по одному из тарифных планов либо по бесплатному пробному тарифу (лимиты подсистем фиксируются в приложении к договору).<br>
+  4) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

@@ -1,0 +1,37 @@
+
+
+
+/usr/local/go/bin/go build -o cmd/server/server  cmd/server/main.go
+
+
+systemctl daemon-reload
+systemctl restart aptcms.service
+
+journalctl -n 10 -u aptcms.service
+
+
+mcedit /etc/systemd/system/aptcms.service
+
+
+
+
+
+[Unit]
+Description=aptcms
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+PIDFile=/tmp/aptcms.pid
+Slice=system.slice
+Type=simple
+#RemainAfterExit=yes
+Restart=always
+RestartSec=1
+User=root
+Group=root
+EnvironmentFile=/etc/environment
+WorkingDirectory=/var/bbs/bbs-aptcms/backend
+ExecStart=/bin/bash -c '/var/bbs/bbs-aptcms/backend/cmd/server/server'
+[Install]
+WantedBy=multi-user.target

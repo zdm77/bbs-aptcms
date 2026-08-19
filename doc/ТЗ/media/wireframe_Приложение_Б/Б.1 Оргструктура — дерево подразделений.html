@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+  .app-layout { display: flex; min-height: 860px; }
+  .sidebar { width: 220px; background: #2b3446; color: #fff; flex-shrink: 0; display: flex; flex-direction: column; padding: 20px 0; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px; border-bottom: 1px solid #3d4a63; margin-bottom: 14px; }
+  .logo-box-nav { width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff; }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label { font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px; padding: 10px 20px 6px 20px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 20px; font-size: 12px; color: #b6bdd0; }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge { margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold; padding: 1px 6px; border-radius: 8px; }
+  .sidebar-user { margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: #545f78; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0; }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+  .topbar-actions { display: flex; gap: 8px; }
+  .btn-primary { padding: 9px 16px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px; font-size: 11px; font-weight: bold; color: #555; }
+  .btn-secondary { padding: 9px 14px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px; font-size: 11px; color: #777; }
+  .search-box { height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px; background: #fff; font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 6px; width: 220px; margin-bottom: 16px; }
+
+  .content-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 16px; }
+  .panel { background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 18px 20px; }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 2px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 14px; }
+
+  .tree { font-size: 11.5px; }
+  .tree-node { margin-bottom: 2px; }
+  .tree-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 5px; }
+  .tree-row.selected { background: #f2f5fc; }
+  .tree-toggle { width: 14px; color: #999; font-size: 10px; }
+  .tree-icon { width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #fff; flex-shrink: 0; }
+  .tree-icon.l1 { background: #6a8fd8; }
+  .tree-icon.l2 { background: #8a6fd8; }
+  .tree-icon.l3 { background: #5ba3a3; }
+  .tree-icon.l4 { background: #d9a05b; }
+  .tree-name { font-weight: 600; color: #333; flex: 1; }
+  .tree-count { font-size: 9.5px; color: #999; background: #f2f3f5; padding: 2px 7px; border-radius: 8px; }
+  .tree-actions { display: flex; gap: 8px; font-size: 11px; color: #ccc; }
+  .tree-children { margin-left: 30px; border-left: 1.5px dashed #e2e4e9; padding-left: 12px; }
+  .drag-handle { color: #ccc; font-size: 11px; }
+
+  .detail-field { margin-bottom: 14px; }
+  .detail-label { font-size: 10px; color: #999; margin-bottom: 4px; }
+  .detail-val { font-size: 12px; color: #333; font-weight: 600; }
+  .doc-chip { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid #eef0f3; border-radius: 4px; margin-bottom: 6px; font-size: 10.5px; color: #555; }
+  .doc-chip .d-link { color: #6a8fd8; font-weight: bold; font-size: 10px; }
+  .add-doc-btn { font-size: 10.5px; color: #6a8fd8; font-weight: bold; margin-top: 4px; display: inline-block; }
+  .emp-mini-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 10.5px; color: #555; border-bottom: 1px solid #f2f3f5; }
+  .emp-mini-avatar { width: 22px; height: 22px; border-radius: 50%; background: #6a8fd8; color: #fff; font-size: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .see-all-link { font-size: 10.5px; color: #6a8fd8; font-weight: bold; margin-top: 8px; display: block; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; }
+  .legend { margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Оргструктура — дерево подразделений</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.2 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 1 из 10 · Блок «Оргструктура и персонал» — Дерево подразделений</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="app-layout">
+    <div class="sidebar">
+      <div class="sidebar-logo"><div class="logo-box-nav">АО</div><span>АСУОП</span></div>
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item active"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div><div class="nav-item"><span class="ic">🗂</span> Журнал операций</div>
+      <div class="sidebar-user"><div class="avatar">ИИ</div><div><div class="name">Иванова И. И.</div><div class="role">Кадровик</div></div></div>
+    </div>
+
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="page-title">Организационная структура</div>
+          <div class="page-sub">Иерархия подразделений предприятия — ООО «Компания»</div>
+        </div>
+        <div class="topbar-actions">
+          <div class="btn-secondary">⭱ Импорт из файла</div>
+          <div class="btn-primary">+ ДОБАВИТЬ ПОДРАЗДЕЛЕНИЕ</div>
+        </div>
+      </div>
+
+      <div class="search-box">🔍 Поиск подразделения…</div>
+
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-title">Дерево подразделений</div>
+          <div class="panel-sub">Цех → участок → бригада / отдел → сектор</div>
+
+          <div class="tree">
+            <div class="tree-node">
+              <div class="tree-row selected">
+                <span class="drag-handle">⠿</span>
+                <span class="tree-toggle">▾</span>
+                <span class="tree-icon l1">Ц</span>
+                <span class="tree-name">Цех №1, литьё</span>
+                <span class="tree-count">42 сотр.</span>
+                <span class="tree-actions">✎ 🗑</span>
+              </div>
+              <div class="tree-children">
+                <div class="tree-node">
+                  <div class="tree-row">
+                    <span class="drag-handle">⠿</span>
+                    <span class="tree-toggle">▾</span>
+                    <span class="tree-icon l2">У</span>
+                    <span class="tree-name">Участок формовки</span>
+                    <span class="tree-count">18 сотр.</span>
+                    <span class="tree-actions">✎ 🗑</span>
+                  </div>
+                  <div class="tree-children">
+                    <div class="tree-row">
+                      <span class="drag-handle">⠿</span>
+                      <span class="tree-toggle">·</span>
+                      <span class="tree-icon l3">Б</span>
+                      <span class="tree-name">Бригада №1</span>
+                      <span class="tree-count">9 сотр.</span>
+                      <span class="tree-actions">✎ 🗑</span>
+                    </div>
+                    <div class="tree-row">
+                      <span class="drag-handle">⠿</span>
+                      <span class="tree-toggle">·</span>
+                      <span class="tree-icon l3">Б</span>
+                      <span class="tree-name">Бригада №2</span>
+                      <span class="tree-count">9 сотр.</span>
+                      <span class="tree-actions">✎ 🗑</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="tree-row">
+                  <span class="drag-handle">⠿</span>
+                  <span class="tree-toggle">▸</span>
+                  <span class="tree-icon l2">У</span>
+                  <span class="tree-name">Участок обработки</span>
+                  <span class="tree-count">24 сотр.</span>
+                  <span class="tree-actions">✎ 🗑</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tree-node">
+              <div class="tree-row">
+                <span class="drag-handle">⠿</span>
+                <span class="tree-toggle">▸</span>
+                <span class="tree-icon l1">Ц</span>
+                <span class="tree-name">Цех №2, сборка</span>
+                <span class="tree-count">37 сотр.</span>
+                <span class="tree-actions">✎ 🗑</span>
+              </div>
+            </div>
+
+            <div class="tree-node">
+              <div class="tree-row">
+                <span class="drag-handle">⠿</span>
+                <span class="tree-toggle">▸</span>
+                <span class="tree-icon l4">С</span>
+                <span class="tree-name">Склад и логистика</span>
+                <span class="tree-count">14 сотр.</span>
+                <span class="tree-actions">✎ 🗑</span>
+              </div>
+            </div>
+
+            <div class="tree-node">
+              <div class="tree-row">
+                <span class="drag-handle">⠿</span>
+                <span class="tree-toggle">▸</span>
+                <span class="tree-icon l4">А</span>
+                <span class="tree-name">Административный отдел</span>
+                <span class="tree-count">11 сотр.</span>
+                <span class="tree-actions">✎ 🗑</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Цех №1, литьё</div>
+          <div class="panel-sub">Карточка подразделения — краткий просмотр</div>
+          <div class="see-all-link" style="margin:0 0 16px 0;">Открыть полную карточку →</div>
+
+          <div class="detail-field">
+            <div class="detail-label">РОДИТЕЛЬСКОЕ ПОДРАЗДЕЛЕНИЕ</div>
+            <div class="detail-val">— (верхний уровень)</div>
+          </div>
+          <div class="detail-field">
+            <div class="detail-label">СОТРУДНИКОВ В ПОДРАЗДЕЛЕНИИ (С УЧЁТОМ ВЛОЖЕННЫХ)</div>
+            <div class="detail-val">42</div>
+          </div>
+          <div class="detail-field">
+            <div class="detail-label">РУКОВОДИТЕЛЬ ПОДРАЗДЕЛЕНИЯ</div>
+            <div class="detail-val">Сидорова В. А. <span style="font-weight:normal;color:#999;">(роль назначена в «Пользователи и роли»)</span></div>
+          </div>
+
+          <div class="panel-title" style="margin-top:18px;">Прикреплённые документы</div>
+          <div class="doc-chip"><span>📄 Распорядок работы цеха</span><span class="d-link">Открыть →</span></div>
+          <div class="doc-chip"><span>📄 Правила внутреннего распорядка</span><span class="d-link">Открыть →</span></div>
+          <div class="doc-chip"><span>🗺 Схема эвакуации</span><span class="d-link">Открыть →</span></div>
+          <span class="add-doc-btn">+ Прикрепить документ</span>
+
+          <div class="panel-title" style="margin-top:18px;">Сотрудники (топ-3)</div>
+          <div class="emp-mini-row"><div class="emp-mini-avatar">ПП</div>Петров П. П. — токарь</div>
+          <div class="emp-mini-row"><div class="emp-mini-avatar">КМ</div>Козлов М. Р. — формовщик</div>
+          <div class="emp-mini-row"><div class="emp-mini-avatar">НС</div>Новикова С. И. — контролёр ОТК</div>
+          <span class="see-all-link">Смотреть всех 42 сотрудника →</span>
+        </div>
+      </div>
+
+      <div class="req-note">
+        Примечания:<br>
+        • Функции дерева — согласно п. 4.2.2: создание иерархии (цех → участок → бригада/отдел → сектор), редактирование, перемещение (drag-and-drop, иконка ⠿) и удаление элементов.<br>
+        • <b>Логика клика (зафиксировано):</b> одиночный клик по узлу — выделяет его и показывает краткую карточку в правой панели; ссылка «Открыть полную карточку →» или значок ✎ — открывает полную карточку подразделения с вкладками (см. wireframe 3).<br>
+        • Значок 🗑 на узле — открывает диалог подтверждения удаления (см. wireframe 4 «Подтверждение удаления подразделения»); для непустых подразделений диалог требует переноса сотрудников и вложенных узлов.<br>
+        • Кнопка «+ Добавить подразделение» — открывает форму создания (см. wireframe 2 «Создание подразделения»); после сохранения новый узел появляется в дереве, а пользователь переходит в его полную карточку.<br>
+        • Прикрепление документов к отделу — прямое требование ТЗ (распорядок работы, правила внутреннего распорядка, схемы эвакуации и пр.), реализовано во вкладке «Документы» полной карточки.<br>
+        • Кнопка «Импорт из файла» ведёт на экран мастера импорта (см. wireframe 5).
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.2 «Подсистема «Организационная структура»»):</b><br>
+  1) Создание иерархического дерева подразделений: цех → участок → бригада/отдел → сектор.<br>
+  2) Редактирование, перемещение, удаление элементов структуры.<br>
+  3) Массовый импорт организационной структуры из файла (CSV/Excel) с указанием иерархии подразделений.<br>
+  4) Прикрепление к отделу документов: распорядок работы, правила внутреннего распорядка, схемы эвакуации и пр.<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

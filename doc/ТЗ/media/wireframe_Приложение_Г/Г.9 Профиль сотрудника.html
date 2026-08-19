@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1000px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+
+  .phone-frame { width: 360px; background: #1a1a1a; border-radius: 42px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+  .phone-screen { width: 100%; height: 720px; background: #f7f8fa; border-radius: 30px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+  .status-bar { height: 40px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; font-size: 12px; font-weight: 600; color: #222; background: #fff; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 120px; height: 22px; background: #1a1a1a; border-radius: 0 0 14px 14px; z-index:5; }
+
+  .profile-header { background: #fff; padding: 24px 20px; text-align: center; border-bottom: 1px solid #eee; }
+  .avatar-big { width: 64px; height: 64px; border-radius: 50%; background: #6a8fd8; color: #fff; font-size: 20px; font-weight: bold; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px auto; }
+  .profile-name { font-size: 15px; font-weight: bold; color: #222; }
+  .profile-role { font-size: 11px; color: #888; margin-top: 3px; }
+
+  .app-content { flex: 1; overflow-y: auto; padding: 16px 18px; }
+
+  .info-list { background: #fff; border-radius: 10px; padding: 4px 16px; margin-bottom: 16px; }
+  .info-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f2f3f5; font-size: 11.5px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-key { color: #999; }
+  .info-val { color: #333; font-weight: 600; }
+
+  .section-label { font-size: 10px; color: #999; text-transform: uppercase; letter-spacing: 0.4px; margin: 18px 0 8px 4px; }
+
+  .history-card { background: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  .history-name { font-size: 11px; color: #333; font-weight: 600; }
+  .history-date { font-size: 9.5px; color: #999; margin-top: 2px; }
+  .history-score { font-size: 9px; font-weight: bold; padding: 3px 8px; border-radius: 8px; background: #eaf3ec; color: #4a8f5c; }
+
+  .btn-logout { width: 100%; height: 44px; border: 1.5px solid #e5b3b0; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #c25b5b; font-weight: bold; margin-top: 12px; }
+
+  .bottom-tabbar { height: 56px; background: #fff; border-top: 1px solid #eee; display: flex; flex-shrink: 0; }
+  .tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 9px; color: #aaa; }
+  .tab-item.active { color: #6a8fd8; font-weight: bold; }
+  .tab-icon { font-size: 15px; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 960px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 926px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: PWA — профиль сотрудника</h1>
+  <div class="meta">АСУОП v3.0 · Роль: Сотрудник · PWA, мобильный экран · Согласно п. 4.2.3, 4.2.7 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран 7 из 7 · Блок «PWA сотрудника» — Профиль и история</div>
+
+<div class="phone-frame">
+  <div class="phone-screen">
+    <div class="notch"></div>
+    <div class="status-bar"><span>09:41</span><span>📶 📡 🔋</span></div>
+
+    <div class="profile-header">
+      <div class="avatar-big">СК</div>
+      <div class="profile-name">Смирнов Кирилл Леонидович</div>
+      <div class="profile-role">Формовщик · Участок формовки</div>
+    </div>
+
+    <div class="app-content">
+      <div class="info-list">
+        <div class="info-row"><span class="info-key">Подразделение</span><span class="info-val">Цех №1, литьё</span></div>
+        <div class="info-row"><span class="info-key">Табельный номер</span><span class="info-val">001312</span></div>
+        <div class="info-row"><span class="info-key">В компании с</span><span class="info-val">14.02.2023</span></div>
+        <div class="info-row"><span class="info-key">Телефон для входа</span><span class="info-val">+7 900 •••-45-01</span></div>
+      </div>
+
+      <div class="section-label">История прохождений</div>
+
+      <div class="history-card">
+        <div><div class="history-name">Инструктаж по ТБ на высоте</div><div class="history-date">26.07.2026</div></div>
+        <span class="history-score">86%</span>
+      </div>
+      <div class="history-card">
+        <div><div class="history-name">Пожарная безопасность</div><div class="history-date">15.06.2026</div></div>
+        <span class="history-score">91%</span>
+      </div>
+      <div class="history-card">
+        <div><div class="history-name">Вводный инструктаж</div><div class="history-date">14.02.2023</div></div>
+        <span class="history-score">Ознакомлен</span>
+      </div>
+
+      <div class="btn-logout">Выйти из аккаунта</div>
+    </div>
+
+    <div class="bottom-tabbar">
+      <div class="tab-item"><span class="tab-icon">📋</span>Материалы</div>
+      <div class="tab-item"><span class="tab-icon">🔔</span>Уведомления</div>
+      <div class="tab-item active"><span class="tab-icon">👤</span>Профиль</div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Данные профиля — только просмотр: сотрудник не может редактировать свою карточку (это делает кадровик в веб-кабинете, см. wireframe «Карточка сотрудника»); телефон показан частично скрытым из соображений приватности при работе с общего терминала.<br>
+  • «История прохождений» — упрощённая версия реестра тестирований конкретного сотрудника; история пройденных материалов и подтверждений ознакомления входит в состав экрана «Профиль сотрудника» по п. 4.2.7; полная детализация ответов по каждому вопросу в интерфейсе сотрудника не предусмотрена.<br>
+  • «Выйти из аккаунта» — обязателен, особенно при входе с общего терминала подразделения (см. wireframe 2 этого блока).<br>
+  • Раздел «Уведомления» в нижней таб-панели — отдельный экран инбокса push-уведомлений сотрудника, в текущий набор из 7 PWA-wireframe не входит (аналогично отсутствующему инбоксу уведомлений в веб-кабинете кадровика).
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.3, 4.2.7):</b><br>
+  1) Состав экрана «Профиль сотрудника» зафиксирован в п. 4.2.7: ФИО, должность, подразделение, табельный номер, история пройденных материалов и подтверждений ознакомления; смена языка в PWA не предусмотрена — язык задаётся на уровне предприятия (п. 4.3).<br>
+  2) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

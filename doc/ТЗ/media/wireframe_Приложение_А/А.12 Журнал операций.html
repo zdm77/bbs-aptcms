@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Wireframe: Журнал операций</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1360px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+
+  .screen { width: 1280px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .app-layout { display: flex; min-height: 900px; }
+
+  .sidebar {
+    width: 220px; background: #2b3446; color: #fff; flex-shrink: 0;
+    display: flex; flex-direction: column; padding: 20px 0;
+  }
+  .sidebar-logo {
+    display: flex; align-items: center; gap: 10px; padding: 0 20px 20px 20px;
+    border-bottom: 1px solid #3d4a63; margin-bottom: 14px;
+  }
+  .logo-box-nav {
+    width: 30px; height: 30px; border-radius: 6px; background: #6a8fd8;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; color: #fff;
+  }
+  .sidebar-logo span { font-size: 13px; font-weight: bold; color: #fff; }
+  .nav-section-label {
+    font-size: 9.5px; color: #6c7793; text-transform: uppercase; letter-spacing: 0.5px;
+    padding: 10px 20px 6px 20px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 20px;
+    font-size: 12px; color: #b6bdd0; cursor: default;
+  }
+  .nav-item .ic { width: 16px; text-align: center; font-size: 12px; }
+  .nav-item.active { background: #384258; color: #fff; border-left: 3px solid #6a8fd8; font-weight: bold; }
+  .nav-badge {
+    margin-left: auto; background: #d9736c; color: #fff; font-size: 9px; font-weight: bold;
+    padding: 1px 6px; border-radius: 8px;
+  }
+  .sidebar-user {
+    margin-top: auto; padding: 14px 20px; border-top: 1px solid #3d4a63;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: #545f78;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; flex-shrink: 0;
+  }
+  .sidebar-user .name { font-size: 11.5px; color: #fff; font-weight: bold; }
+  .sidebar-user .role { font-size: 10px; color: #8791a8; }
+
+  .main { flex: 1; padding: 24px 28px 32px 28px; background: #f7f8fa; }
+
+  .topbar { margin-bottom: 6px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; }
+  .page-sub { font-size: 11.5px; color: #888; margin-top: 3px; }
+
+  .tabs { display: flex; gap: 4px; margin: 18px 0 20px 0; border-bottom: 1.5px solid #e2e4e9; }
+  .tab {
+    padding: 10px 18px; font-size: 12px; color: #888; border-bottom: 2.5px solid transparent;
+    margin-bottom: -1.5px; cursor: default;
+  }
+  .tab.active { color: #2b3446; font-weight: bold; border-bottom-color: #6a8fd8; }
+
+  .summary-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .summary-card {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 14px 16px;
+  }
+  .summary-label { font-size: 10px; color: #999; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .summary-value { font-size: 18px; font-weight: bold; color: #2b3446; }
+  .summary-value.paid { color: #4a8f5c; }
+  .summary-value.unpaid { color: #c25b5b; }
+  .summary-value.partial { color: #b3792f; }
+
+  .panel {
+    background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; padding: 20px 22px; margin-bottom: 16px;
+  }
+  .panel-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 2px; }
+  .panel-sub { font-size: 10.5px; color: #999; margin-bottom: 16px; }
+
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #777; display: flex; align-items: center; gap: 6px;
+  }
+  .search-box {
+    height: 32px; padding: 0 12px; border: 1.5px solid #ccc; border-radius: 4px;
+    background: #fff; font-size: 11px; color: #aaa; display: flex; align-items: center; gap: 6px; width: 200px;
+  }
+  .toolbar-actions { display: flex; gap: 8px; }
+  .btn-primary {
+    padding: 8px 16px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 11px; font-weight: bold; color: #555;
+  }
+  .btn-secondary {
+    padding: 8px 14px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 11px; color: #777;
+  }
+
+  table.reg { width: 100%; border-collapse: collapse; }
+  table.reg th {
+    text-align: left; font-size: 9.5px; color: #999; text-transform: uppercase; letter-spacing: 0.3px;
+    padding: 8px 10px; border-bottom: 1.5px solid #eee; white-space: nowrap; cursor: default;
+  }
+  table.reg th .sort-ic { color: #ccc; margin-left: 3px; }
+  table.reg td {
+    font-size: 10.5px; color: #555; padding: 11px 10px; border-bottom: 1px solid #f2f3f5; vertical-align: middle;
+  }
+  .doc-type-icon {
+    display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px;
+    border-radius: 5px; font-size: 10px; margin-right: 8px; flex-shrink: 0; color: #fff;
+  }
+  .doc-type-row { display: flex; align-items: center; }
+  .ic-invoice { background: #6a8fd8; }
+  .ic-upd { background: #8a6fd8; }
+  .ic-contract { background: #4a8f5c; }
+  .ic-annex { background: #5ba3a3; }
+  .ic-act { background: #d9a05b; }
+
+  .status-pill {
+    font-size: 9px; font-weight: bold; padding: 4px 9px; border-radius: 10px; display: inline-flex;
+    align-items: center; gap: 4px;
+  }
+  .status-pill.paid { background: #eaf3ec; color: #4a8f5c; }
+  .status-pill.unpaid { background: #fbeceb; color: #c25b5b; }
+  .status-pill.partial { background: #fdf3e3; color: #b3792f; }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .icon-link { font-size: 12px; color: #999; }
+  .comment-cell { font-size: 10px; color: #aaa; font-style: italic; max-width: 140px; }
+
+  .pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font-size: 10.5px; color: #888; }
+  .page-btns { display: flex; gap: 6px; }
+  .page-btn { width: 24px; height: 24px; border: 1px solid #ddd; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+  .page-btn.active { background: #6a8fd8; color: #fff; border-color: #6a8fd8; }
+
+  .auto-callout {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    background: #f5f8fd; border: 1px dashed #a9bdea; border-radius: 6px; padding: 12px 16px; margin-bottom: 18px;
+    font-size: 11px; color: #4a5a7a;
+  }
+  .auto-callout b { color: #3d5a99; }
+
+  .req-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+
+  .op-pill { display:inline-block; font-size:9.5px; border-radius:3px; padding:2px 7px; white-space:nowrap; }
+  .op-pill.crt { background:#e6f5ec; color:#1e7a45; }
+  .op-pill.chg { background:#e4edfa; color:#2f5f9e; }
+  .op-pill.del { background:#fbe4e4; color:#b13333; }
+  .op-pill.acc { background:#eceff2; color:#5b6875; }
+  .op-pill.exp { background:#fdf1d8; color:#8a6416; }
+  .res-ok { color:#1e7a45; font-size:10.5px; }
+  .res-no { color:#b13333; font-size:10.5px; font-weight:bold; }
+  .diff { font-size:10px; color:#666; line-height:1.5; }
+  .diff .was { color:#b13333; }
+  .diff .now { color:#1e7a45; }
+  .mono { font-family:"Liberation Mono", monospace; font-size:10px; color:#777; }
+  .rec-card { border:1px solid #dfe3ea; border-radius:6px; background:#fbfcfd; padding:14px 16px; margin-top:14px; }
+  .rec-h { font-size:12px; font-weight:bold; color:#333; margin-bottom:10px; }
+  .rec-grid { display:flex; flex-wrap:wrap; }
+  .rec-i { width:50%; margin-bottom:9px; }
+  .rec-k { font-size:10px; color:#999; }
+  .rec-v { font-size:11.5px; color:#333; }
+  .lock-note { background:#f7f9fd; border:1px dashed #b9c8ea; border-radius:4px; padding:10px 14px; font-size:10.5px; color:#6a7fa8; line-height:1.6; margin-top:12px; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Журнал операций</h1>
+  <div class="meta">АСУОП v3.1 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.14 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Предприятие — Журнал операций</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="app-layout">
+
+    <div class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-box-nav">АО</div>
+        <span>АСУОП</span>
+      </div>
+
+      <div class="nav-item"><span class="ic">▦</span> Дашборд</div>
+
+      <div class="nav-section-label">Персонал</div>
+      <div class="nav-item"><span class="ic">🏢</span> Оргструктура</div>
+      <div class="nav-item"><span class="ic">👥</span> Сотрудники</div><div class="nav-item"><span class="ic">🗒</span> Заметки <span class="nav-badge">3</span></div>
+
+      <div class="nav-section-label">Обучение</div>
+      <div class="nav-item"><span class="ic">📄</span> Инструкции (ИИ)</div>
+      <div class="nav-item"><span class="ic">📝</span> Тесты (ИИ)</div>
+      <div class="nav-item"><span class="ic">📊</span> Реестры и аналитика</div>
+
+      <div class="nav-section-label">Коммуникация</div>
+      <div class="nav-item"><span class="ic">✉</span> Рассылки</div>
+      <div class="nav-item"><span class="ic">🔔</span> Уведомления <span class="nav-badge">5</span></div>
+
+      <div class="nav-section-label">Предприятие</div>
+      <div class="nav-item"><span class="ic">💳</span> Тариф и биллинг</div>
+      <div class="nav-item"><span class="ic">📁</span> Документы</div>
+      <div class="nav-item"><span class="ic">⚙</span> Профиль предприятия</div>
+      <div class="nav-item active"><span class="ic">🗂</span> Журнал операций</div>
+
+      <div class="sidebar-user">
+        <div class="avatar">ИИ</div>
+        <div>
+          <div class="name">Иванова И. И.</div>
+          <div class="role">Администратор предприятия</div>
+        </div>
+      </div>
+    </div>
+
+    
+<div class="main">
+
+      <div class="topbar">
+        <div class="page-title">Журнал операций</div>
+        <div class="page-sub">Неизменяемая запись действий пользователей — ООО «Компания» · записи хранятся 3 года</div>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-card"><div class="summary-label">Записей за период</div><div class="summary-value">1 284</div></div>
+        <div class="summary-card"><div class="summary-label">Операций с ПДн</div><div class="summary-value">312</div></div>
+        <div class="summary-card"><div class="summary-label">Отказано в доступе</div><div class="summary-value unpaid">7</div></div>
+        <div class="summary-card"><div class="summary-label">Выгрузок отчётов с ФИО</div><div class="summary-value partial">14</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <div class="filters">
+            <div class="filter-box">📅 Период: 01.08 — 12.08.2026 ▾</div>
+            <div class="filter-box">👤 Пользователь ▾</div>
+            <div class="filter-box">⚙ Тип операции ▾</div>
+            <div class="filter-box">🗂 Тип объекта ▾</div>
+            <div class="filter-box">● Результат ▾</div>
+            <div class="search-box">🔍 Объект или табельный №…</div>
+          </div>
+          <div class="toolbar-actions">
+            <div class="btn-secondary">⭳ Выгрузить журнал</div>
+          </div>
+        </div>
+
+        <table class="reg">
+          <tr>
+            <th>Дата и время <span class="sort-ic">↕</span></th>
+            <th>Пользователь</th>
+            <th>Операция</th>
+            <th>Объект</th>
+            <th>Изменение</th>
+            <th>Результат</th>
+            <th>Источник</th>
+          </tr>
+
+          <tr>
+            <td>12.08.2026<br><span class="mono">10:41:07 MSK</span></td>
+            <td>Иванова И. И.<br><span class="mono">Кадровик</span></td>
+            <td><span class="op-pill chg">Изменение оценки</span></td>
+            <td>Волков Д. С. · 001473<br><span class="mono">Тест «ТБ на участке литья», вопрос №7</span></td>
+            <td class="diff"><span class="was">1 из 3</span> → <span class="now">3 из 3</span><br>Причина: решение по апелляции №А-114</td>
+            <td><span class="res-ok">✓ Выполнено</span></td>
+            <td><span class="mono">Веб · 10.2.14.7</span></td>
+          </tr>
+
+          <tr>
+            <td>12.08.2026<br><span class="mono">09:58:33 MSK</span></td>
+            <td>Иванова И. И.<br><span class="mono">Кадровик</span></td>
+            <td><span class="op-pill exp">Выгрузка отчёта с ПДн</span></td>
+            <td>Реестр ответов<br><span class="mono">кампания «Пожарная безопасность»</span></td>
+            <td class="diff">XLSX · 247 строк · 14 колонок, включая ФИО<br>Фильтр: август 2026, все подразделения</td>
+            <td><span class="res-ok">✓ Выполнено</span></td>
+            <td><span class="mono">Веб · 10.2.14.7</span></td>
+          </tr>
+
+          <tr>
+            <td>12.08.2026<br><span class="mono">09:12:20 MSK</span></td>
+            <td>Петров С. А.<br><span class="mono">Администратор</span></td>
+            <td><span class="op-pill chg">Изменение порога эскалации</span></td>
+            <td>Настройки предприятия<br><span class="mono">Порог игнорирования</span></td>
+            <td class="diff"><span class="was">30 %</span> → <span class="now">25 %</span></td>
+            <td><span class="res-ok">✓ Выполнено</span></td>
+            <td><span class="mono">Веб · 10.2.14.3</span></td>
+          </tr>
+
+          <tr>
+            <td>11.08.2026<br><span class="mono">16:04:51 MSK</span></td>
+            <td>Иванова И. И.<br><span class="mono">Кадровик</span></td>
+            <td><span class="op-pill crt">Фиксация очного ознакомления</span></td>
+            <td>Титова Н. В. · 001344<br><span class="mono">Инструкция «ТБ на участке литья», в. 2.0</span></td>
+            <td class="diff">Способ: устный инструктаж<br>Ответственный: Орлова Р. Н. · вложение отсутствует</td>
+            <td><span class="res-ok">✓ Выполнено</span></td>
+            <td><span class="mono">Веб · 10.2.14.7</span></td>
+          </tr>
+
+          <tr>
+            <td>11.08.2026<br><span class="mono">14:22:09 MSK</span></td>
+            <td>Иванова И. И.<br><span class="mono">Кадровик</span></td>
+            <td><span class="op-pill del">Аннулирование фиксации</span></td>
+            <td>Морозов Г. А. · 001208<br><span class="mono">Запись очного ознакомления от 07.08.2026</span></td>
+            <td class="diff">Причина: ошибочно отмечен другой сотрудник<br>Исходная запись сохранена</td>
+            <td><span class="res-ok">✓ Выполнено</span></td>
+            <td><span class="mono">Веб · 10.2.14.7</span></td>
+          </tr>
+
+          <tr>
+            <td>11.08.2026<br><span class="mono">11:47:15 MSK</span></td>
+            <td>Орлова Р. Н.<br><span class="mono">Руководитель подразделения</span></td>
+            <td><span class="op-pill acc">Доступ к карточке сотрудника</span></td>
+            <td>Смирнов К. Л. · 001312</td>
+            <td class="diff">Запрошено редактирование карточки</td>
+            <td><span class="res-no">✗ Отказано</span><br><span class="mono">недостаточно прав</span></td>
+            <td><span class="mono">Веб · 10.2.9.41</span></td>
+          </tr>
+
+          <tr>
+            <td>10.08.2026<br><span class="mono">08:03:44 MSK</span></td>
+            <td>Иванова И. И.<br><span class="mono">Кадровик</span></td>
+            <td><span class="op-pill crt">Выдача кода терминала</span></td>
+            <td>Цех №1, литьё<br><span class="mono">Код действителен до 11.08.2026, 08:03</span></td>
+            <td class="diff">Использован 10.08.2026, 08:19 — Волков Д. С. · 001473</td>
+            <td><span class="res-ok">✓ Выполнено</span></td>
+            <td><span class="mono">Веб · 10.2.14.7</span></td>
+          </tr>
+        </table>
+
+        <div class="pagination">
+          <span>Показано 1–7 из 1 284</span>
+          <div class="page-btns"><div class="page-btn active">1</div><div class="page-btn">2</div><div class="page-btn">3</div><div class="page-btn">→</div></div>
+        </div>
+
+        <div class="rec-card">
+          <div class="rec-h">Карточка записи · LOG-2026-0812-004417</div>
+          <div class="rec-grid">
+            <div class="rec-i"><div class="rec-k">Дата и время</div><div class="rec-v">12.08.2026, 10:41:07 (UTC+3)</div></div>
+            <div class="rec-i"><div class="rec-k">Пользователь</div><div class="rec-v">Иванова И. И. · i.ivanova@company.ru · роль на момент операции: Кадровик</div></div>
+            <div class="rec-i"><div class="rec-k">Тип операции</div><div class="rec-v">Изменение оценки за открытый вопрос</div></div>
+            <div class="rec-i"><div class="rec-k">Объект</div><div class="rec-v">Ответ №7, попытка 2 · Волков Д. С., табельный № 001473</div></div>
+            <div class="rec-i"><div class="rec-k">Прежнее значение</div><div class="rec-v">1 из 3 баллов · ИИ-оценка, уверенность 0,81</div></div>
+            <div class="rec-i"><div class="rec-k">Новое значение</div><div class="rec-v">3 из 3 баллов · оценка кадровика</div></div>
+            <div class="rec-i"><div class="rec-k">Основание</div><div class="rec-v">Апелляция №А-114, решение «Удовлетворить»</div></div>
+            <div class="rec-i"><div class="rec-k">Источник</div><div class="rec-v">Веб-интерфейс · IP 10.2.14.7</div></div>
+          </div>
+          <div style="font-size:11px;"><span class="icon-link">Перейти к объекту операции →</span></div>
+        </div>
+
+        <div class="lock-note">🔒 Записи журнала не подлежат изменению и удалению ни одной из ролей, включая администратора предприятия. Отмена ошибочной операции фиксируется отдельной записью со ссылкой на исходную. Срок хранения — 3 года с даты операции, далее удаление автоматическое. Факт выгрузки журнала также фиксируется в журнале.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Экран реализует п. 4.2.14 «Журнал операций». До его появления ссылки «фиксируется в журнале операций» присутствовали в пп. 4.2.1–4.2.13, но самого требования и экрана в ТЗ не было.<br>
+  • Столбцы соответствуют составу записи по п. 4.2.14: дата и время с часовым поясом, пользователь и его роль на момент операции, тип операции, объект, прежнее и новое значение, результат, источник (IP и интерфейс).<br>
+  • Строка с результатом «Отказано» показывает, что фиксируются и неуспешные попытки доступа — это требование п. 4.6 и основание для разбора инцидентов.<br>
+  • Карточка записи раскрыта под таблицей для наглядности; в реализации открывается по клику на строку — отдельной панелью либо модальным окном.<br>
+  • Доступ к экрану имеет администратор предприятия; кадровику доступны записи о собственных действиях, руководителю подразделения и сотруднику экран недоступен (п. 4.2.14, 3.1).<br>
+  • Глубина одной выгрузки ограничена 12 месяцами; выгрузки свыше 20 000 строк формируются в фоновом режиме по правилам п. 4.2.8.<br>
+  • Типы операций на макете показаны выборочно; полный перечень журналируемых операций приведён в п. 4.2.14.<br>
+  • Пункт меню «Журнал операций» добавлен в раздел «Предприятие»; на макетах, выпущенных ранее, он отсутствует и требует синхронизации при следующей ревизии.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.14 «Журнал операций», п. 4.2.13, п. 4.6):</b><br>
+  1) Состав записи: идентификатор, дата и время с часовым поясом, пользователь и роль, тип операции, объект, прежнее и новое значение, результат, IP-адрес и интерфейс (п. 4.2.14).<br>
+  2) Неизменяемость: изменение и удаление записей не предусмотрены ни для одной из ролей; отмена операции фиксируется отдельной записью (п. 4.2.14).<br>
+  3) Срок хранения записей — 3 года, что соответствует сроку хранения результатов аттестации (п. 4.2.13).<br>
+  4) Логирование операций чтения, изменения и удаления персональных данных с указанием пользователя и времени (п. 4.2.13, 4.6).<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

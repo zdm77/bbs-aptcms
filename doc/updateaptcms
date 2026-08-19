@@ -1,0 +1,12 @@
+cd /var/bbs/bbs-aptcms
+
+git pull
+
+cd ./backend/
+
+/usr/local/go/bin/go build -o cmd/server/server  cmd/server/main.go
+
+cd ../frontend/
+yarn && yarn build
+systemctl restart aptcms.service
+journalctl -n 10 -u aptcms.service

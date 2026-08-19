@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 40px; background: #f2f2f2; font-family: 'Helvetica Neue', Arial, sans-serif; color: #333; width: 1360px; }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title { font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px; padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block; }
+  .screen { width: 1280px; background: #fff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar { height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0; display: flex; align-items: center; padding: 0 12px; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+
+  .bg-dimmed { position: relative; height: 900px; background: #f7f8fa; overflow: hidden; }
+  .bg-fake-sidebar { position: absolute; left: 0; top: 0; bottom: 0; width: 220px; background: #2b3446; }
+  .bg-fake-tree { position: absolute; left: 260px; right: 40px; top: 40px; height: 600px; background: #fff; border: 1px solid #e2e4e9; border-radius: 6px; }
+  .dim-overlay { position: absolute; inset: 0; background: rgba(20,24,34,0.55); }
+
+  .modal { position: absolute; top: 150px; left: 420px; width: 440px; background: #fff; border-radius: 8px; box-shadow: 0 14px 44px rgba(0,0,0,0.3); overflow: hidden; }
+  .modal-header { padding: 20px 24px 12px 24px; text-align: center; }
+  .warn-icon { width: 48px; height: 48px; border-radius: 50%; background: #fdf3e3; color: #b3792f; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 12px auto; }
+  .modal-title { font-size: 14.5px; font-weight: bold; color: #222; text-align: center; }
+  .modal-subtitle { font-size: 10.5px; color: #999; text-align: center; margin-top: 6px; line-height: 1.5; padding: 0 16px; }
+
+  .modal-body { padding: 16px 24px; }
+  .dep-summary { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f7f8fa; border-radius: 6px; margin-bottom: 16px; }
+  .dep-icon { width: 32px; height: 32px; border-radius: 7px; background: #6a8fd8; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; flex-shrink: 0; }
+  .dep-name { font-size: 11.5px; font-weight: bold; color: #333; }
+  .dep-meta { font-size: 10px; color: #999; }
+
+  .impact-box { background: #fbeceb; border: 1px dashed #e5b3b0; border-radius: 6px; padding: 12px 14px; font-size: 10px; color: #a34a44; margin-bottom: 16px; line-height: 1.7; }
+  .impact-box b { color: #8a3a35; }
+
+  .row { margin-bottom: 16px; }
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 6px; display: block; }
+  .field-box { width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa; display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #444; }
+  .field-box.select::after { content: "▾"; margin-left: auto; color: #999; }
+  .req { color: #c25b5b; }
+
+  .checkbox-row { display: flex; align-items: flex-start; gap: 8px; font-size: 10.5px; color: #555; margin-bottom: 6px; line-height: 1.5; }
+  .checkbox { width: 14px; height: 14px; border: 1.5px solid #aaa; border-radius: 3px; background: #fff; flex-shrink: 0; margin-top: 1px; }
+  .checkbox.checked { background: #6a8fd8; border-color: #6a8fd8; }
+
+  .modal-footer { display: flex; gap: 10px; padding: 16px 24px 22px 24px; }
+  .btn-cancel { flex: 1; padding: 11px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px; font-size: 11.5px; color: #666; text-align: center; font-weight: bold; }
+  .btn-confirm { flex: 1; padding: 11px; background: #c25b5b; border: 1.5px solid #c25b5b; border-radius: 4px; font-size: 11.5px; color: #fff; text-align: center; font-weight: bold; }
+  .btn-confirm.disabled { background: #f2d4d3; border-color: #f2d4d3; color: #fff; }
+
+  .req-note { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #ddd; font-size: 10.5px; color: #999; line-height: 1.7; width: 1246px; }
+  .legend { margin-top: 16px; background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 16px 20px; width: 1246px; font-size: 11.5px; color: #666; line-height: 1.8; }
+  .legend b { color: #333; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Подтверждение удаления подразделения</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Кадровик / Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.2 ТЗ</div>
+</div>
+<div class="frame-title">Экран 4 из 10 · Блок «Оргструктура и персонал» — Подтверждение удаления (открывается из дерева или карточки подразделения)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+
+  <div class="bg-dimmed">
+    <div class="bg-fake-sidebar"></div>
+    <div class="bg-fake-tree"></div>
+    <div class="dim-overlay"></div>
+
+    <div class="modal">
+      <div class="modal-header">
+        <div class="warn-icon">⚠</div>
+        <div class="modal-title">Удалить подразделение?</div>
+        <div class="modal-subtitle">В этом подразделении есть сотрудники и вложенные подразделения — их нужно перенести перед удалением.</div>
+      </div>
+
+      <div class="modal-body">
+        <div class="dep-summary">
+          <div class="dep-icon">У</div>
+          <div>
+            <div class="dep-name">Участок формовки</div>
+            <div class="dep-meta">Цех №1, литьё → Участок формовки</div>
+          </div>
+        </div>
+
+        <div class="impact-box">
+          <b>Что попадёт под удаление:</b> 18 сотрудников, 2 вложенных подразделения (Бригада №1, Бригада №2), 3 прикреплённых документа. Удаление невозможно, пока в подразделении остаются сотрудники или вложенные узлы.
+        </div>
+
+        <div class="row">
+          <span class="field-label">Перенести сотрудников и вложенные подразделения в <span class="req">*</span></span>
+          <div class="field-box select">Цех №1, литьё</div>
+        </div>
+
+        <div class="checkbox-row">
+          <div class="checkbox checked"></div>
+          <span>Перенести также прикреплённые документы в выбранное подразделение</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="btn-cancel">Отменить</div>
+        <div class="btn-confirm">ПЕРЕНЕСТИ И УДАЛИТЬ</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="req-note">
+  Примечания:<br>
+  • Открывается по значку 🗑 в дереве подразделений (см. wireframe 1) или по ссылке «Удалить подразделение» в карточке подразделения (см. wireframe 3).<br>
+  • Запрет удаления непустого подразделения без указания элемента-приёмника — требование п. 4.2.2: сотрудники и вложенные подразделения переносятся в выбранное подразделение, удаление и перенос фиксируются в журнале операций (п. 4.2.13).<br>
+  • Кнопка «Перенести и удалить» неактивна, пока не выбрано целевое подразделение для переноса.<br>
+  • Если подразделение пустое (нет сотрудников и вложенных узлов) — блок «Перенести в» не показывается, диалог упрощается до простого подтверждения «Удалить подразделение «Название»?».<br>
+  • После удаления — возврат к дереву подразделений с уведомлением об успешном переносе и удалении.
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.2 «Подсистема «Организационная структура»»):</b><br>
+  1) «Редактирование, перемещение, удаление элементов структуры» — прямая формулировка ТЗ; детали обработки удаления непустого узла в документе не раскрыты.<br>
+  2) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

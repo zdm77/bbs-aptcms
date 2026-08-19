@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #f2f2f2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    color: #333;
+    width: 1000px;
+  }
+  .doc-header { margin-bottom: 20px; }
+  .doc-header h1 { font-size: 20px; margin: 0 0 4px 0; color: #111; }
+  .doc-header .meta { font-size: 12px; color: #777; }
+  .frame-title {
+    font-size: 13px; font-weight: bold; color: #444; margin-bottom: 8px;
+    padding: 4px 10px; background: #e0e0e0; border-radius: 3px; display: inline-block;
+  }
+  .screen { width: 920px; background: #ffffff; border: 2px solid #999; position: relative; overflow: hidden; }
+  .browser-bar {
+    height: 34px; background: #d9d9d9; border-bottom: 1px solid #b0b0b0;
+    display: flex; align-items: center; padding: 0 12px; gap: 6px;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #b3b3b3; }
+  .url-bar { margin-left: 12px; flex: 1; height: 18px; background: #eee; border: 1px solid #c4c4c4; border-radius: 9px; }
+  .body-area { padding: 32px 56px 40px 56px; }
+  .page-title { font-size: 20px; font-weight: bold; color: #222; margin-bottom: 6px; }
+  .page-sub { font-size: 12px; color: #888; margin-bottom: 26px; }
+
+  .stepper { display: flex; align-items: center; margin-bottom: 34px; }
+  .step { display: flex; align-items: center; flex-direction: column; width: 130px; text-align: center; }
+  .step-circle {
+    width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #999;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: bold; color: #777; background: #fff; margin-bottom: 6px;
+  }
+  .step.active .step-circle { border-color: #6a8fd8; color: #fff; background: #6a8fd8; }
+  .step.done .step-circle { border-color: #9db3e0; color: #fff; background: #9db3e0; }
+  .step-label { font-size: 10.5px; color: #888; line-height: 1.3; }
+  .step.active .step-label { color: #444; font-weight: bold; }
+  .step.done .step-label { color: #999; }
+  .step-line { flex: 1; height: 1.5px; background: #ccc; margin: 0 -4px; margin-bottom: 22px; }
+  .step-line.done { background: #9db3e0; }
+
+  .section-title {
+    font-size: 13px; font-weight: bold; color: #555; margin: 22px 0 14px 0;
+    padding-bottom: 6px; border-bottom: 1px solid #e5e5e5;
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px 20px; }
+
+  .field-label { font-size: 10.5px; color: #777; margin-bottom: 5px; display: flex; gap: 4px; }
+  .req { color: #c25b5b; }
+  .opt-tag { color: #aaa; font-weight: normal; font-style: italic; }
+  .field-box {
+    width: 100%; height: 36px; border: 1.5px solid #bbb; border-radius: 4px; background: #fafafa;
+    display: flex; align-items: center; padding: 0 10px; font-size: 11.5px; color: #aaa;
+  }
+  .row { margin-bottom: 18px; }
+
+  .btn-row { display: flex; justify-content: space-between; align-items: center; margin-top: 30px; }
+  .btn-primary {
+    padding: 12px 34px; background: #d9d9d9; border: 1.5px solid #999; border-radius: 4px;
+    font-size: 12.5px; font-weight: bold; color: #555; letter-spacing: 0.5px;
+  }
+  .btn-secondary {
+    padding: 12px 28px; background: #fff; border: 1.5px solid #ccc; border-radius: 4px;
+    font-size: 12.5px; color: #888;
+  }
+
+  .hint { font-size: 10px; color: #aaa; margin-top: 4px; }
+
+  .req-note {
+    margin-top: 30px; padding-top: 16px; border-top: 1px dashed #ddd;
+    font-size: 10.5px; color: #999; line-height: 1.7;
+  }
+
+  .legend {
+    margin-top: 24px; background: #fff; border: 1px solid #ddd; border-radius: 4px;
+    padding: 16px 20px; width: 886px; font-size: 11.5px; color: #666; line-height: 1.8;
+  }
+  .legend b { color: #333; }
+
+  .info-box {
+    background: #f7f9fd; border: 1px dashed #b9c8ea; border-radius: 4px;
+    padding: 12px 14px; font-size: 10.5px; color: #6a7fa8; margin-bottom: 22px; line-height: 1.6;
+  }
+
+  /* Auto-verification states */
+  .field-box.lookup { position: relative; padding-right: 34px; }
+  .field-icon {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: #999;
+  }
+  .field-box.readonly-filled {
+    background: #f2f6fc; border-style: dashed; border-color: #b9c8ea; color: #4a5a7a;
+  }
+  .lock-icon { margin-left: 6px; font-size: 9px; color: #9db3e0; }
+  .verify-msg { font-size: 10px; margin-top: 4px; display: flex; align-items: center; gap: 5px; }
+  .verify-msg.ok { color: #4a8f5c; }
+  .verify-msg.warn { color: #c78a3d; }
+  .verify-msg.loading { color: #999; font-style: italic; }
+
+  .verify-summary {
+    display: flex; align-items: center; gap: 10px; margin-top: 22px;
+    padding: 12px 16px; border-radius: 4px; font-size: 11.5px;
+    background: #f0f7f2; border: 1px solid #bfe0c8; color: #3c7a4b;
+  }
+  .verify-summary .check-circle {
+    width: 20px; height: 20px; border-radius: 50%; background: #4a8f5c; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;
+  }
+  .btn-primary.disabled { background: #eee; border-color: #ddd; color: #bbb; }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <h1>Wireframe: Регистрация предприятия</h1>
+  <div class="meta">АСУОП v2.7 · Роль: Администратор предприятия (владелец аккаунта) · Веб-интерфейс, десктоп · Согласно п. 4.2.1 ТЗ</div>
+</div>
+
+<div class="frame-title">Экран · Мастер регистрации предприятия (шаг 2 из 3 — банковские реквизиты)</div>
+
+<div class="screen">
+  <div class="browser-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="url-bar"></div></div>
+  <div class="body-area">
+
+    <div class="page-title">Банковские реквизиты</div>
+    <div class="page-sub">Обязательный раздел для платных тарифов — реквизиты проверяются автоматически; при выборе бесплатного пробного тарифа этот шаг пропускается (см. шаг 3)</div>
+
+    <div class="stepper">
+      <div class="step done">
+        <div class="step-circle">✓</div>
+        <div class="step-label">Данные<br>организации</div>
+      </div>
+      <div class="step-line done"></div>
+      <div class="step active">
+        <div class="step-circle">2</div>
+        <div class="step-label">Банковские<br>реквизиты</div>
+      </div>
+      <div class="step-line"></div>
+      <div class="step">
+        <div class="step-circle">3</div>
+        <div class="step-label">Тарифный<br>план</div>
+      </div>
+    </div>
+
+    <div class="info-box">
+      ℹ Реквизиты проверяются автоматически: банк — по справочнику БИК ЦБ РФ, получатель платежа — по ЕГРЮЛ/ЕГРИП (ФНС) на основе ИНН. Проверка обязательна — переход к следующему шагу доступен только после её успешного прохождения. Реквизиты можно будет изменить позже в личном кабинете — все изменения сохраняются в истории (см. п. 4.2.1 ТЗ).
+    </div>
+
+    <div class="section-title">РЕКВИЗИТЫ ДЛЯ ВЫСТАВЛЕНИЯ СЧЕТОВ</div>
+
+    <div class="grid-2 row">
+      <div>
+        <span class="field-label">БИК <span class="req">*</span></span>
+        <div class="field-box lookup">044525225<span class="field-icon">🔍</span></div>
+        <div class="verify-msg ok">✓ Найден в справочнике ЦБ РФ — банк действующий</div>
+      </div>
+      <div>
+        <span class="field-label">Наименование банка <span class="req">*</span></span>
+        <div class="field-box readonly-filled">ПАО «Банк»<span class="lock-icon">🔒 автозаполнено</span></div>
+        <div class="hint">Заполняется автоматически по БИК</div>
+      </div>
+    </div>
+
+    <div class="grid-2 row">
+      <div>
+        <span class="field-label">Корреспондентский счёт <span class="req">*</span></span>
+        <div class="field-box readonly-filled">30101810400000000225<span class="lock-icon">🔒 автозаполнено</span></div>
+        <div class="hint">Заполняется автоматически по БИК</div>
+      </div>
+      <div>
+        <span class="field-label">Расчётный счёт <span class="req">*</span></span>
+        <div class="field-box">40702810900000012345</div>
+        <div class="hint">20 цифр · вводится вручную, проверяется контрольным разрядом относительно БИК</div>
+      </div>
+    </div>
+
+    <div class="section-title">ПОЛУЧАТЕЛЬ ПЛАТЕЖА</div>
+
+    <div class="grid-3 row">
+      <div>
+        <span class="field-label">ИНН получателя <span class="req">*</span></span>
+        <div class="field-box readonly-filled">7712345678<span class="lock-icon">🔒 из шага 1</span></div>
+        <div class="verify-msg ok">✓ Проверено по ЕГРЮЛ — организация действующая</div>
+      </div>
+      <div>
+        <span class="field-label">Наименование получателя <span class="req">*</span></span>
+        <div class="field-box readonly-filled">ООО «Компания»<span class="lock-icon">🔒 автозаполнено</span></div>
+        <div class="hint">Заполняется автоматически по данным ЕГРЮЛ</div>
+      </div>
+      <div>
+        <span class="field-label">КПП получателя <span class="opt-tag">(необязательно)</span></span>
+        <div class="field-box">771201001</div>
+        <div class="hint">Подставляется по умолчанию из ЕГРЮЛ, можно изменить (для обособленных подразделений)</div>
+      </div>
+    </div>
+
+    <div class="verify-summary">
+      <div class="check-circle">✓</div>
+      <span>Все реквизиты успешно проверены и подтверждены — можно продолжить</span>
+    </div>
+
+    <div class="btn-row">
+      <div class="btn-secondary">← Назад</div>
+      <div class="btn-primary">ДАЛЕЕ: ТАРИФНЫЙ ПЛАН →</div>
+    </div>
+
+    <div class="req-note">
+      Примечания:<br>
+      • Поля, отмеченные *, обязательны; КПП — опционально (предзаполняется, если найден в ЕГРЮЛ).<br>
+      • <b>Проверка реквизитов обязательна:</b> БИК проверяется по справочнику ЦБ РФ (автозаполнение банка и корр. счёта); ИНН получателя — по ЕГРЮЛ/ЕГРИП (автозаполнение наименования, статус «действующее юрлицо»); расчётный счёт — контроль контрольного разряда относительно БИК.<br>
+      • Кнопка «Далее» неактивна, пока проверка не пройдена успешно по всем полям; при ошибке проверки поле подсвечивается с пояснением причины (БИК не найден, ИНН не найден/недействующая организация, некорректный контрольный разряд счёта).<br>
+      • Реквизиты редактируемы в дальнейшем из личного кабинета, с сохранением истории изменений (см. п. 4.2.1 ТЗ).<br>
+      • На основе этих данных в дальнейшем автоматически формируются счета на продление тарифа.
+    </div>
+
+  </div>
+</div>
+
+<div class="legend">
+  <b>Контекст из ТЗ (п. 4.2.1 «Личный кабинет предприятия» → Банковские реквизиты):</b><br>
+  1) Обязательные поля: наименование банка, БИК (9 цифр), корр. счёт (20 цифр), расчётный счёт (20 цифр), наименование получателя, ИНН получателя.<br>
+  2) Необязательное поле: КПП получателя.<br>
+  3) <b>Проверка реквизитов обязательна</b> и выполняется автоматически: банк — по справочнику БИК ЦБ РФ (с автозаполнением наименования банка и корр. счёта), получатель — по ЕГРЮЛ/ЕГРИП на основе ИНН, указанного на шаге 1 (с автозаполнением наименования и КПП). Проверка по справочнику БИК ЦБ РФ и по ЕГРЮЛ/ЕГРИП входит в объём работ и зафиксирована в п. 4.2.12 «Интеграции и API» (реализуется через готовые справочные API, без двусторонней интеграции с внешними ИС).<br>
+  4) Возможность редактирования реквизитов с сохранением истории изменений; использование реквизитов для автоформирования счетов на оплату.<br>
+  5) Это низкодетализированный wireframe (структура и содержание экрана), без финального визуального стиля.
+</div>
+
+</body>
+</html>

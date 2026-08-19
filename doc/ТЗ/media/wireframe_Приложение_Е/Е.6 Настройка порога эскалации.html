@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Настройка порога эскалации</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 22px 24px 26px 24px;
+  background: #ffffff;
+  font-family: "Liberation Sans", Arial, Helvetica, sans-serif;
+  color: #1f2a33; width: 1100px;
+}
+h1.wf-title { font-size: 21px; font-weight: bold; margin: 0 0 5px 0; letter-spacing: -0.2px; }
+.wf-sub { font-size: 11.5px; color: #5b6875; margin: 0 0 13px 0; }
+.wf-badge {
+  display: inline-block; background: #e9ecf0; border: 1px solid #ccd3da; border-radius: 4px;
+  padding: 6px 12px; font-size: 11.5px; font-weight: bold; color: #2c3e50; margin-bottom: 14px;
+}
+/* browser frame */
+.frame { border: 1px solid #d2d8de; border-radius: 6px; overflow: hidden; background: #fff; }
+.frame-bar { background: #e9ecef; padding: 7px 10px; display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #d9dde2; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #c3c9cf; }
+.addr { flex: 1; height: 13px; background: #fff; border: 1px solid #d9dde2; border-radius: 7px; margin-left: 6px; }
+.app { display: flex; min-height: 640px; }
+
+/* sidebar */
+.side { width: 174px; background: #2f4056; color: #cfd8e3; flex-shrink: 0; display: flex; flex-direction: column; }
+.side-logo { padding: 15px 14px 13px 14px; font-size: 14px; font-weight: bold; color: #fff; display: flex; align-items: center; gap: 7px; }
+.side-logo .mark { width: 21px; height: 21px; border-radius: 4px; background: #4a6488; font-size: 9px; display: flex; align-items: center; justify-content: center; color: #dbe6f5; }
+.side-sec { font-size: 8.5px; letter-spacing: 0.8px; color: #8496ab; padding: 12px 14px 4px 14px; }
+.side-i { font-size: 11.5px; padding: 7px 14px; display: flex; align-items: center; justify-content: space-between; border-left: 3px solid transparent; }
+.side-i.on { background: #3b5070; color: #fff; border-left-color: #7fb0e8; font-weight: bold; }
+.side-i .cnt { background: #d9534f; color: #fff; font-size: 9px; border-radius: 8px; padding: 1px 6px; }
+.side-user { margin-top: auto; border-top: 1px solid rgba(255,255,255,.13); padding: 11px 14px; display: flex; align-items: center; gap: 8px; }
+.side-user .av { width: 22px; height: 22px; border-radius: 50%; background: #56698a; font-size: 8.5px; color: #dbe6f5; display: flex; align-items: center; justify-content: center; }
+.side-user b { font-size: 11px; color: #fff; display: block; }
+.side-user span { font-size: 9.5px; color: #97a7ba; }
+
+/* main */
+.main { flex: 1; background: #f4f6f8; padding: 15px 17px 18px 17px; min-width: 0; }
+.ph { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; gap: 12px; }
+.ph h2 { font-size: 18px; margin: 0 0 3px 0; }
+.ph .psub { font-size: 11px; color: #6b7885; }
+.crumb { font-size: 10.5px; color: #6b7885; margin-bottom: 4px; }
+.crumb a { color: #2f6fb0; text-decoration: none; }
+.acts { display: flex; gap: 7px; flex-shrink: 0; }
+.btn { border: 1px solid #c3ccd6; background: #fff; border-radius: 4px; padding: 6px 11px; font-size: 11px; color: #35424f; white-space: nowrap; }
+.btn.pri { background: #2f5c8f; border-color: #2f5c8f; color: #fff; font-weight: bold; }
+.btn.blu { border-color: #9dbde0; color: #2f6fb0; font-weight: bold; }
+.btn.sm { padding: 4px 9px; font-size: 10.5px; }
+
+.kpis { display: flex; gap: 9px; margin-bottom: 12px; }
+.kpi { flex: 1; background: #fff; border: 1px solid #e0e4e9; border-radius: 5px; padding: 9px 11px; }
+.kpi .k { font-size: 8.5px; letter-spacing: .5px; color: #7b8794; margin-bottom: 5px; line-height: 1.3; }
+.kpi .v { font-size: 22px; font-weight: bold; line-height: 1; }
+.kpi .n { font-size: 9.5px; color: #7b8794; margin-top: 4px; }
+.kpi .v.red { color: #c0392b; } .kpi .v.amb { color: #b07d17; } .kpi .v.grn { color: #2f7a3a; }
+
+.card { background: #fff; border: 1px solid #e0e4e9; border-radius: 5px; margin-bottom: 11px; }
+.card > .ct { font-size: 12.5px; font-weight: bold; padding: 10px 12px 0 12px; }
+.card > .cb { padding: 10px 12px 12px 12px; }
+.card.pad { padding: 11px 12px; }
+
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid #e0e4e9; background: #fff; border: 1px solid #e0e4e9; border-bottom: none; border-radius: 5px 5px 0 0; padding: 0 6px; }
+.tabs .t { font-size: 11.5px; padding: 9px 12px; color: #6b7885; border-bottom: 2px solid transparent; display: flex; align-items: center; gap: 6px; }
+.tabs .t.on { color: #1f2a33; font-weight: bold; border-bottom-color: #2f5c8f; background: #f7f9fb; }
+.tabs .t .pill-c { background: #fbe4e4; color: #b13333; font-size: 9.5px; border-radius: 8px; padding: 1px 6px; }
+.under-tabs { border: 1px solid #e0e4e9; border-top: none; border-radius: 0 0 5px 5px; background: #fff; margin-bottom: 11px; }
+
+.filters { display: flex; gap: 7px; align-items: center; padding: 10px 12px; border-bottom: 1px solid #eef1f4; }
+.sel { border: 1px solid #c3ccd6; border-radius: 4px; padding: 5px 9px; font-size: 10.5px; color: #35424f; background: #fff; white-space: nowrap; }
+.inp { flex: 1; border: 1px solid #c3ccd6; border-radius: 4px; padding: 5px 9px; font-size: 10.5px; color: #9aa4ae; background: #fff; min-width: 60px; }
+.field { border: 1px solid #c3ccd6; border-radius: 4px; padding: 6px 9px; font-size: 11px; color: #35424f; background: #fff; }
+.field.ph2 { color: #9aa4ae; }
+.lbl { font-size: 10.5px; color: #6b7885; margin-bottom: 4px; display: block; }
+.req { color: #c0392b; }
+
+table.tb { width: 100%; border-collapse: collapse; }
+table.tb th { font-size: 8.8px; letter-spacing: .5px; color: #7b8794; text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e7eb; font-weight: bold; }
+table.tb td { font-size: 11px; padding: 9px 10px; border-bottom: 1px solid #eef1f4; vertical-align: top; color: #35424f; }
+table.tb td.n { font-weight: bold; color: #1f2a33; }
+table.tb tr.warn td { background: #fdf6e6; }
+table.tb tr.bad td { background: #fdf0ef; }
+table.tb tr:last-child td { border-bottom: none; }
+.a { color: #2f6fb0; font-size: 11px; }
+.kv .a, table.tb .a, .notif .a, .info-box .a, .note-box .a { font-size: inherit; }
+.a + .a { margin-left: 9px; }
+
+.pill { display: inline-block; font-size: 9.5px; border-radius: 3px; padding: 2px 7px; white-space: nowrap; }
+.pill.g { background: #e3f3e5; color: #2f7a3a; }
+.pill.r { background: #fbe4e4; color: #b13333; }
+.pill.a { background: #fdf1d8; color: #8a6416; }
+.pill.b { background: #e4edfa; color: #2f5f9e; }
+.pill.n { background: #eceff2; color: #5b6875; }
+
+.tfoot { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; font-size: 10.5px; color: #7b8794; }
+.pg { display: flex; gap: 4px; }
+.pg span { border: 1px solid #d5dbe1; border-radius: 3px; padding: 2px 7px; font-size: 10px; color: #5b6875; }
+.pg span.on { background: #2f5c8f; border-color: #2f5c8f; color: #fff; }
+
+.cols { display: flex; gap: 11px; align-items: flex-start; }
+.col-l { flex: 1; min-width: 0; }
+.col-r { width: 258px; flex-shrink: 0; }
+.col-r.wide { width: 300px; }
+
+.kv { font-size: 11px; color: #5b6875; line-height: 1.75; }
+.kv b { color: #1f2a33; }
+.note-box { background: #fdf6e6; border: 1px solid #f0dfb4; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #7a6118; line-height: 1.5; }
+.info-box { background: #eef4fb; border: 1px solid #cfe0f2; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #2f5f9e; line-height: 1.5; }
+.err-box { background: #fdf0ef; border: 1px solid #f3cfcc; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #99332c; line-height: 1.5; }
+.gray-box { background: #f7f9fb; border: 1px solid #e6eaee; border-radius: 4px; padding: 9px 10px; font-size: 10.5px; color: #4b5866; line-height: 1.55; }
+
+.chk { display: inline-block; width: 11px; height: 11px; border: 1px solid #b3bcc6; border-radius: 2px; background: #fff; vertical-align: -1px; margin-right: 6px; }
+.chk.on { background: #2f6fb0; border-color: #2f6fb0; }
+.rad { display: inline-block; width: 11px; height: 11px; border: 1px solid #b3bcc6; border-radius: 50%; background: #fff; vertical-align: -1px; margin-right: 6px; }
+.rad.on { border: 3px solid #2f6fb0; }
+.opt { font-size: 11px; color: #35424f; margin-bottom: 7px; }
+.opt .h { color: #7b8794; font-size: 10px; }
+
+.bar-row { display: flex; align-items: center; gap: 8px; font-size: 10.5px; margin-bottom: 6px; }
+.bar-row .nm { width: 120px; color: #35424f; flex-shrink: 0; }
+.bar-track { flex: 1; height: 11px; background: #eef1f4; border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; background: #6f9fd4; }
+.bar-fill.red { background: #d98b84; }
+.bar-fill.amb { background: #e0be74; }
+.bar-row .vl { width: 34px; text-align: right; color: #5b6875; }
+
+.slider { position: relative; height: 26px; margin: 6px 0 2px 0; }
+.slider .trk { position: absolute; top: 11px; left: 0; right: 0; height: 4px; background: #e2e7ec; border-radius: 2px; }
+.slider .fil { position: absolute; top: 11px; left: 0; height: 4px; background: #2f6fb0; border-radius: 2px; }
+.slider .hnd { position: absolute; top: 5px; width: 15px; height: 15px; border-radius: 50%; background: #fff; border: 2px solid #2f6fb0; }
+.slider .tk { position: absolute; top: 20px; font-size: 9px; color: #8b96a2; }
+
+.notif { display: flex; gap: 9px; padding: 10px 12px; border-bottom: 1px solid #eef1f4; align-items: flex-start; }
+.notif:last-child { border-bottom: none; }
+.notif.unread { background: #f7fafd; }
+.notif .ic { width: 22px; height: 22px; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+.notif .bd { flex: 1; min-width: 0; }
+.notif .tt { font-size: 11.5px; font-weight: bold; margin-bottom: 2px; }
+.notif .dd { font-size: 10.5px; color: #6b7885; line-height: 1.5; }
+.notif .tm { font-size: 9.5px; color: #97a2ad; white-space: nowrap; flex-shrink: 0; }
+
+.step { display: flex; gap: 0; margin-bottom: 11px; }
+.step div { flex: 1; text-align: center; font-size: 10.5px; padding: 7px 4px; border: 1px solid #dde2e7; background: #fff; color: #7b8794; }
+.step div.on { border-color: #2f5c8f; color: #1f2a33; font-weight: bold; }
+.step div:first-child { border-radius: 4px 0 0 4px; }
+.step div:last-child { border-radius: 0 4px 4px 0; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+/* footer blocks */
+.wf-notes { border-top: 1px dashed #c3ccd6; margin-top: 16px; padding-top: 11px; }
+.wf-notes .h { font-size: 11.5px; font-weight: bold; margin-bottom: 6px; }
+.wf-notes ul { margin: 0; padding-left: 17px; }
+.wf-notes li { font-size: 10.8px; color: #35424f; line-height: 1.55; margin-bottom: 3px; }
+.wf-ctx { border: 1px solid #d2d8de; border-radius: 5px; padding: 11px 13px; margin-top: 13px; }
+.wf-ctx .h { font-size: 11.8px; font-weight: bold; margin-bottom: 6px; }
+.wf-ctx ol { margin: 0; padding-left: 19px; }
+.wf-ctx li { font-size: 10.8px; color: #35424f; line-height: 1.55; margin-bottom: 4px; }
+.mark { background: #dff0d8; padding: 0 3px; border: 1px solid #b7d8a8; border-radius: 2px; }
+</style></head>
+<body>
+<h1 class="wf-title">Wireframe: Настройка порога эскалации</h1>
+<div class="wf-sub">АСУОП v2.7 · Роль: Администратор предприятия · Веб-интерфейс, десктоп · Согласно п. 4.2.8, 4.2.9, 3.1 ТЗ</div>
+<div class="wf-badge">Экран 6 из 9 · Блок «Реестры и аналитика» — Настройка порога эскалации</div>
+<div class="frame">
+  <div class="frame-bar"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="addr"></div></div>
+  <div class="app"><div class="side"><div class="side-logo"><div class="mark">АО</div>АСУОП</div><div class="side-i"><span>Дашборд</span></div><div class="side-sec">ПЕРСОНАЛ</div><div class="side-i"><span>Оргструктура</span></div><div class="side-i"><span>Сотрудники</span></div><div class="side-i"><span>Заметки</span><span class="cnt">3</span></div><div class="side-sec">ОБУЧЕНИЕ</div><div class="side-i"><span>Инструкции (ИИ)</span></div><div class="side-i"><span>Тесты (ИИ)</span></div><div class="side-i"><span>Реестры и аналитика</span></div><div class="side-sec">КОММУНИКАЦИЯ</div><div class="side-i"><span>Рассылки</span></div><div class="side-i"><span>Уведомления</span><span class="cnt">5</span></div><div class="side-sec">ПРЕДПРИЯТИЕ</div><div class="side-i"><span>Тариф и биллинг</span></div><div class="side-i"><span>Документы</span></div><div class="side-i on"><span>Профиль предприятия</span></div><div class="side-i"><span>Журнал операций</span></div><div class="side-user"><div class="av">ИИ</div><div><b>Иванова И. И.</b><span>Кадровик</span></div></div></div><div class="main">
+<div class="ph">
+  <div>
+    <div class="crumb"><span class="a">Профиль предприятия</span> / Уведомления и эскалация</div>
+    <h2>Настройка порога эскалации</h2>
+    <div class="psub">Параметры действуют на уровне предприятия и применяются ко всем кампаниям</div>
+  </div>
+  <div class="acts"><div class="btn">Отмена</div><div class="btn pri">Сохранить настройки</div></div>
+</div>
+
+<div class="tabs">
+  <div class="t">Организация</div><div class="t">Часовой пояс и язык</div>
+  <div class="t on">Уведомления и эскалация</div><div class="t">Жизненный цикл данных</div>
+</div>
+<div class="under-tabs"><div style="padding:12px"></div></div>
+
+<div class="cols">
+ <div class="col-l">
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:4px">Порог эскалации по игнорированию материала</div>
+    <div class="kv" style="margin-bottom:6px">Эскалация направляется руководителю подразделения, если доля сотрудников подразделения, не открывших ссылку на материал, превышает установленное значение.</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <div class="slider">
+          <div class="trk"></div><div class="fil" style="width:24%"></div>
+          <div class="hnd" style="left:22%"></div>
+          <div class="tk" style="left:0">10%</div><div class="tk" style="left:47%">50%</div><div class="tk" style="right:0">100%</div>
+        </div>
+      </div>
+      <div class="field" style="width:88px;text-align:center">30 %</div>
+    </div>
+    <div class="kv" style="margin-top:8px">Допустимый диапазон: <b>10–100%</b> · значение по умолчанию: <b>30%</b> <span class="pill n">по умолчанию</span></div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:4px">Срок признания материала проигнорированным</div>
+    <div class="kv" style="margin-bottom:6px">Сотрудник считается игнорирующим, если не открыл ссылку в течение указанного числа дней с момента назначения.</div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <div class="slider">
+          <div class="trk"></div><div class="fil" style="width:15%"></div>
+          <div class="hnd" style="left:13%"></div>
+          <div class="tk" style="left:0">1 день</div><div class="tk" style="left:47%">7 дней</div><div class="tk" style="right:0">14 дней</div>
+        </div>
+      </div>
+      <div class="field" style="width:88px;text-align:center">3 дня</div>
+    </div>
+    <div class="kv" style="margin-top:8px">Допустимый диапазон: <b>1–14 дней</b> · значение по умолчанию: <b>3 дня</b> <span class="pill n">по умолчанию</span></div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:9px">Адресаты эскалации</div>
+    <div class="opt"><span class="chk on"></span>Руководитель подразделения, в котором превышен порог</div>
+    <div class="opt"><span class="chk on"></span>Кадровик, создавший рассылку</div>
+    <div class="opt"><span class="chk"></span>Администратор предприятия</div>
+    <div class="opt"><span class="chk"></span>Дополнительный получатель по e-mail <span class="h">(указывается вручную)</span></div>
+
+    <div style="border-top:1px solid #eef1f4;margin:10px 0"></div>
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:9px">Каналы и периодичность</div>
+    <div class="grid2">
+      <div><span class="lbl">Каналы доставки</span><div class="field">E-mail, уведомление в системе ▾</div></div>
+      <div><span class="lbl">Периодичность проверки порога</span><div class="field">Ежедневно в 09:00 ▾</div></div>
+    </div>
+    <div class="opt" style="margin-top:9px"><span class="chk on"></span>Не отправлять повторную эскалацию по одной кампании чаще одного раза в сутки</div>
+    <div class="opt"><span class="chk on"></span>Прекратить эскалацию, если доля игнорирующих опустилась ниже порога</div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:9px">Прочие пороги уведомлений</div>
+    <div class="grid3">
+      <div><span class="lbl">Напоминание о дедлайне, за</span><div class="field">2 дня ▾</div></div>
+      <div><span class="lbl">Повтор уведомления о просрочке</span><div class="field">1 раз в 3 дня ▾</div></div>
+      <div><span class="lbl">Сводка по завершении кампании</span><div class="field">Включена ▾</div></div>
+    </div>
+  </div>
+ </div>
+
+ <div class="col-r">
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:8px">Предпросмотр на текущих данных</div>
+    <div class="kv" style="margin-bottom:8px">При пороге <b>30%</b> эскалация сработала бы сейчас в <b>1</b> подразделении из 5:</div>
+    <div class="err-box">Цех №1, литьё — <b>35%</b> (8 из 23)</div>
+    <div class="note-box" style="margin-top:7px">Ремонтный участок — <b>27%</b> (не превышает порог)</div>
+    <div class="kv" style="margin-top:9px;font-size:10.5px">При снижении порога до 25% эскалация охватила бы <b>2</b> подразделения.</div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:8px">Область применения</div>
+    <div class="kv">Настройки действуют на уровне предприятия и применяются ко всем кампаниям рассылок (п. 4.2.6). Индивидуальные пороги на уровне отдельной кампании не предусмотрены.</div>
+    <div class="info-box" style="margin-top:8px">Изменение параметров вступает в силу при следующей проверке порога и не пересчитывает ранее отправленные эскалации.</div>
+  </div>
+
+  <div class="card pad">
+    <div style="font-size:12.5px;font-weight:bold;margin-bottom:8px">История изменений</div>
+    <div class="kv" style="font-size:10.5px">
+      <b>02.07.2026</b> — порог 40% → 30%<br>Петров С. В. (Администратор)<br><br>
+      <b>15.05.2026</b> — срок игнорирования 5 → 3 дня<br>Петров С. В. (Администратор)
+    </div>
+  </div>
+ </div>
+</div>
+</div></div>
+</div>
+<div class="wf-notes"><div class="h">Примечания:</div><ul><li>Экран размещён в разделе «Профиль предприятия», так как оба порога по ТЗ настраиваются на уровне предприятия, а не отдельной кампании.</li><li>Ползунок порога эскалации ограничен диапазоном 10–100% с шагом 1%; значение по умолчанию 30% помечено отдельной меткой и восстанавливается кнопкой сброса.</li><li>Срок признания материала проигнорированным (1–14 дней, по умолчанию 3) вынесен на тот же экран, поскольку оба параметра совместно определяют момент срабатывания эскалации.</li><li>Блок «Предпросмотр на текущих данных» показывает, какие подразделения попадут под эскалацию при выбранном значении, — снижает риск ошибочной настройки до сохранения.</li><li>Изменение параметров не пересчитывает ранее отправленные эскалации; каждое изменение фиксируется в истории с указанием пользователя и даты (п. 4.2.13).</li><li>Право изменения настроек — только у администратора предприятия; кадровику экран доступен в режиме просмотра (п. 3.1).</li><li>Прочие пороги уведомлений (напоминание о дедлайне, повтор уведомления о просрочке, сводка по кампании) сгруппированы здесь же и соответствуют триггерам п. 4.2.9.</li></ul></div>
+<div class="wf-ctx"><div class="h">Контекст из ТЗ (п. 4.2.8 «Аналитический модуль», п. 4.2.9 «Модуль уведомлений»):</div><ol><li>Эскалация руководителю подразделения при игнорировании материала долей сотрудников подразделения выше настраиваемого порога (значение по умолчанию — 30%, настраивается в диапазоне от 10% до 100% на уровне предприятия) (п. 4.2.8).</li><li>Сотрудник не открыл ссылку в течение заданного числа дней (значение по умолчанию — 3 дня, настраивается в диапазоне от 1 до 14 дней на уровне предприятия) (п. 4.2.9).</li><li>Триггеры уведомлений кадровику: сотрудник не прошёл тест; сотрудник не уложился в срок; массовая статистика после завершения кампании; наступление даты персонального напоминания; поступление апелляции (п. 4.2.9).</li><li>Управление жизненным циклом данных (п. 4.2.13): изменения настроек предприятия фиксируются в журнале с указанием пользователя, даты и прежнего значения.</li></ol></div>
+</body></html>
